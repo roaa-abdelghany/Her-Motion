@@ -1,0 +1,618 @@
+[
+  {
+    "id": "bodyweight-squat",
+    "name": "Bodyweight squat",
+    "image": "/images/bodyweight-squat.jpg",
+    "muscleGroup": "Lower body",
+    "equipment": "No equipment",
+    "difficulty": "Beginner",
+    "duration": 4,
+    "sets": 3,
+    "reps": 12,
+    "repUnit": "reps",
+    "rest": 45,
+    "description": "A simple, everyday movement to build strength in your legs and confidence in your body.",
+    "steps": [
+      {
+        "title": "Find your stance",
+        "text": "Stand with feet about shoulder-width apart, toes turned out slightly. Let your arms reach forward for balance."
+      },
+      {
+        "title": "Settle into your breath",
+        "text": "Gently brace your middle and keep your chest lifted. Take a comfortable breath in before you lower."
+      },
+      {
+        "title": "Sit back and down",
+        "text": "Send your hips back as you bend your knees. Keep knees tracking in the same direction as your toes and heels grounded."
+      },
+      {
+        "title": "Move within your range",
+        "text": "Lower as far as feels comfortable while keeping a neutral spine. Pause briefly without holding your breath."
+      },
+      {
+        "title": "Press up with control",
+        "text": "Exhale and press evenly through your feet to stand tall. Keep a soft bend in your knees at the top, then repeat."
+      }
+    ],
+    "targetMuscles": ["Quadriceps", "Glutes", "Hamstrings", "Core"],
+    "safetyTips": [
+      "Keep knees following your toes and avoid letting them collapse inward.",
+      "Try squatting toward a chair for support and a comfortable depth.",
+      "Stop if you feel sharp pain, dizziness, or unusual discomfort."
+    ],
+    "mediaCaption": "Form preview · Three-quarter side view",
+    "videoUrl": null
+  },
+  {
+    "id": "glute-bridge",
+    "name": "Glute bridge",
+    "image": "/images/glute-bridge.jpg",
+    "muscleGroup": "Lower body",
+    "equipment": "Mat",
+    "difficulty": "Beginner",
+    "duration": 4,
+    "sets": 3,
+    "reps": 15,
+    "repUnit": "reps",
+    "rest": 40,
+    "description": "A gentle floor exercise that strengthens your glutes and supports your lower back.",
+    "steps": [
+      {
+        "title": "Set up on your mat",
+        "text": "Lie on your back with knees bent and feet flat, about hip-width apart. Rest your arms beside you."
+      },
+      {
+        "title": "Find a neutral spine",
+        "text": "Gently lengthen your tailbone toward your heels and keep your ribs soft. Take a slow breath in."
+      },
+      {
+        "title": "Press through your feet",
+        "text": "Exhale and press through your heels to lift your hips. Stop when your body forms a comfortable line from knees to shoulders."
+      },
+      {
+        "title": "Pause and lower",
+        "text": "Hold for a moment, then lower slowly until your hips return to the mat. Repeat with control."
+      }
+    ],
+    "targetMuscles": ["Glutes", "Hamstrings", "Core"],
+    "safetyTips": [
+      "Keep your ribs down instead of arching your lower back at the top.",
+      "Press through your heels and keep your knees in line with your feet.",
+      "Lower slowly and stop if you feel pain in your lower back."
+    ],
+    "mediaCaption": "Form preview · Floor position",
+    "videoUrl": null
+  },
+  {
+    "id": "reverse-lunge",
+    "name": "Reverse lunge",
+    "image": "/images/reverse-lunge.jpg",
+    "muscleGroup": "Lower body",
+    "equipment": "No equipment",
+    "difficulty": "Intermediate",
+    "duration": 5,
+    "sets": 3,
+    "reps": 10,
+    "repUnit": "reps / side",
+    "rest": 60,
+    "description": "A steady lower-body move that builds balance and single-leg strength.",
+    "steps": [
+      {
+        "title": "Stand tall",
+        "text": "Begin with feet hip-width apart and your weight balanced. Let your arms rest naturally."
+      },
+      {
+        "title": "Step back",
+        "text": "Step one foot back and lower your back knee toward the floor. Keep your front knee over your ankle."
+      },
+      {
+        "title": "Find your balance",
+        "text": "Keep your torso lifted and your gaze forward. Use a wall or chair for support if you need it."
+      },
+      {
+        "title": "Press forward",
+        "text": "Push through your front foot to return to standing. Repeat on the same side, then switch."
+      }
+    ],
+    "targetMuscles": ["Quadriceps", "Glutes", "Hamstrings"],
+    "safetyTips": [
+      "Take a smaller step if you feel unsteady.",
+      "Keep your front knee tracking over your toes.",
+      "Use support until the movement feels comfortable."
+    ],
+    "mediaCaption": "Form preview · Side view",
+    "videoUrl": null
+  },
+  {
+    "id": "forearm-plank",
+    "name": "Forearm plank",
+    "image": "/images/forearm-plank.jpg",
+    "muscleGroup": "Core",
+    "equipment": "Mat",
+    "difficulty": "Beginner",
+    "duration": 3,
+    "sets": 3,
+    "reps": 30,
+    "repUnit": "sec",
+    "rest": 30,
+    "description": "A quiet core hold that teaches your whole body to stay steady.",
+    "steps": [
+      {
+        "title": "Place your forearms",
+        "text": "Rest your forearms on the mat with elbows under your shoulders and hands relaxed."
+      },
+      {
+        "title": "Extend your legs",
+        "text": "Step your feet back and lift your knees. Keep your feet about hip-width apart."
+      },
+      {
+        "title": "Make a long line",
+        "text": "Keep your head, back, and hips in one comfortable line. Look slightly ahead of your hands."
+      },
+      {
+        "title": "Breathe and hold",
+        "text": "Breathe slowly and hold for 20 to 30 seconds. Lower your knees before your form changes."
+      }
+    ],
+    "targetMuscles": ["Core", "Shoulders", "Glutes"],
+    "safetyTips": [
+      "Rest your knees on the mat if a full plank feels too difficult.",
+      "Do not let your hips sink or lift too high.",
+      "Stop the hold when you can no longer keep steady form."
+    ],
+    "mediaCaption": "Form preview · Forearm position",
+    "videoUrl": null
+  },
+  {
+    "id": "seated-side-stretch",
+    "name": "Seated side stretch",
+    "image": "/images/seated_side.png",
+    "muscleGroup": "Mobility",
+    "equipment": "Mat",
+    "difficulty": "Beginner",
+    "duration": 2,
+    "sets": 2,
+    "reps": 30,
+    "repUnit": "sec / side",
+    "rest": 20,
+    "description": "A soft seated stretch to lengthen the sides of your body and slow your breathing.",
+    "steps": [
+      {
+        "title": "Settle onto your mat",
+        "text": "Sit comfortably with legs crossed or extended. Let your hands rest beside you."
+      },
+      {
+        "title": "Reach to one side",
+        "text": "Lift one arm overhead and lean gently to the opposite side. Keep both hips grounded."
+      },
+      {
+        "title": "Breathe into the stretch",
+        "text": "Take slow breaths and stay for 20 to 30 seconds. Return to center and switch sides."
+      }
+    ],
+    "targetMuscles": ["Obliques", "Hips", "Shoulders"],
+    "safetyTips": [
+      "Keep the stretch gentle and avoid bouncing.",
+      "Sit on a folded blanket if your hips feel tight.",
+      "Stop if you feel pinching or sharp pain."
+    ],
+    "mediaCaption": "Form preview · Seated position",
+    "videoUrl": null
+  },
+  {
+    "id": "dumbbell-row",
+    "name": "Dumbbell row",
+    "image": "/images/dumbell_row.png",
+    "muscleGroup": "Upper body",
+    "equipment": "Dumbbells",
+    "difficulty": "Intermediate",
+    "duration": 4,
+    "sets": 3,
+    "reps": 12,
+    "repUnit": "reps",
+    "rest": 60,
+    "description": "A controlled upper-body pull for your back and arms.",
+    "steps": [
+      {
+        "title": "Set your base",
+        "text": "Stand beside a bench or chair and hinge forward with a flat back. Hold a dumbbell in one hand."
+      },
+      {
+        "title": "Let the arm hang",
+        "text": "Support your other hand on the bench. Let the dumbbell hang below your shoulder."
+      },
+      {
+        "title": "Pull toward your ribs",
+        "text": "Exhale and pull the dumbbell toward your ribs. Keep your elbow close to your body."
+      },
+      {
+        "title": "Lower slowly",
+        "text": "Lower the weight with control until your arm is long again. Complete the reps, then switch sides."
+      }
+    ],
+    "targetMuscles": ["Back", "Biceps", "Shoulders"],
+    "safetyTips": [
+      "Use a weight that lets you keep a flat back.",
+      "Avoid twisting your torso as you pull.",
+      "Set the dumbbell down carefully if your grip feels tired."
+    ],
+    "mediaCaption": "Form preview · Hinged position",
+    "videoUrl": null
+  },
+  {
+    "id": "shoulder-tap",
+    "name": "Shoulder tap",
+    "image": "/images/forearm-plank.jpg",
+    "muscleGroup": "Core",
+    "equipment": "Mat",
+    "difficulty": "Beginner",
+    "duration": 3,
+    "sets": 3,
+    "reps": 10,
+    "repUnit": "reps / side",
+    "rest": 40,
+    "description": "A core-stability exercise performed from a plank position.",
+    "steps": [
+      {
+        "title": "Start in a plank",
+        "text": "Come into a forearm plank or a high plank with hands under shoulders and feet wide."
+      },
+      {
+        "title": "Reach across",
+        "text": "Slowly lift one hand and tap the opposite shoulder. Keep your hips as still as possible."
+      },
+      {
+        "title": "Return and repeat",
+        "text": "Place the hand down and repeat with the other side. Move slowly and breathe."
+      }
+    ],
+    "targetMuscles": ["Core", "Shoulders", "Glutes"],
+    "safetyTips": [
+      "Widen your feet for more stability.",
+      "Keep your neck long and your gaze slightly ahead.",
+      "Rest your knees down whenever you need to reset."
+    ],
+    "mediaCaption": "Form preview · Plank position",
+    "videoUrl": null
+  },
+  {
+    "id": "cat-cow",
+    "name": "Cat cow",
+    "image": "/images/seated-side-stretch.jpg",
+    "muscleGroup": "Mobility",
+    "equipment": "Mat",
+    "difficulty": "Beginner",
+    "duration": 3,
+    "sets": 2,
+    "reps": 10,
+    "repUnit": "reps",
+    "rest": 20,
+    "description": "A gentle spinal mobility flow that warms up your back and shoulders.",
+    "steps": [
+      {
+        "title": "Come onto all fours",
+        "text": "Place hands under shoulders and knees under hips on your mat."
+      },
+      {
+        "title": "Round your back",
+        "text": "Exhale and gently round your spine, tucking your chin. This is the cat position."
+      },
+      {
+        "title": "Lift your chest",
+        "text": "Inhale and soften your belly as you lift your chest and tailbone. This is the cow position."
+      },
+      {
+        "title": "Keep flowing",
+        "text": "Move slowly between the two shapes with your breath. Stop before you feel any pinch."
+      }
+    ],
+    "targetMuscles": ["Spine", "Core", "Shoulders"],
+    "safetyTips": [
+      "Keep the movement small and comfortable.",
+      "Place a blanket under your knees if they feel sensitive.",
+      "Do not force your neck to move further than feels natural."
+    ],
+    "mediaCaption": "Form preview · All-fours position",
+    "videoUrl": null
+  },
+  {
+    "id": "glute-kickback",
+    "name": "Glute kickback",
+    "image": "/images/glute-bridge.jpg",
+    "muscleGroup": "Lower body",
+    "equipment": "Mat",
+    "difficulty": "Beginner",
+    "duration": 4,
+    "sets": 3,
+    "reps": 12,
+    "repUnit": "reps / side",
+    "rest": 40,
+    "description": "A floor move that targets the glutes with a small, controlled range.",
+    "steps": [
+      {
+        "title": "Set up on all fours",
+        "text": "Place hands under shoulders and knees under hips. Keep your back long and neutral."
+      },
+      {
+        "title": "Lift one leg",
+        "text": "Keeping the knee bent, press one foot toward the ceiling. Stop before your back arches."
+      },
+      {
+        "title": "Lower with control",
+        "text": "Bring the knee back down without touching the mat, then repeat. Switch sides after the set."
+      }
+    ],
+    "targetMuscles": ["Glutes", "Hamstrings", "Core"],
+    "safetyTips": [
+      "Keep your hips level as the leg lifts.",
+      "Use a smaller range if your lower back starts to arch.",
+      "Place a cushion under your knees for comfort."
+    ],
+    "mediaCaption": "Form preview · All-fours position",
+    "videoUrl": null
+  },
+  {
+    "id": "bicep-curl",
+    "name": "Bicep curl",
+    "image": "/images/Upper-body.jpg",
+    "muscleGroup": "Upper body",
+    "equipment": "Dumbbells",
+    "difficulty": "Beginner",
+    "duration": 3,
+    "sets": 3,
+    "reps": 12,
+    "repUnit": "reps",
+    "rest": 45,
+    "description": "A simple strength exercise for the front of your arms.",
+    "steps": [
+      {
+        "title": "Stand tall",
+        "text": "Hold a dumbbell in each hand with arms by your sides and palms facing forward."
+      },
+      {
+        "title": "Curl up",
+        "text": "Exhale and bend your elbows to bring the weights toward your shoulders. Keep your elbows close to your sides."
+      },
+      {
+        "title": "Lower slowly",
+        "text": "Inhale and lower the weights with control until your arms are long again."
+      }
+    ],
+    "targetMuscles": ["Biceps", "Forearms"],
+    "safetyTips": [
+      "Choose a light weight so you can keep your shoulders relaxed.",
+      "Avoid swinging your body to lift the weights.",
+      "Keep your wrists in a comfortable, neutral position."
+    ],
+    "mediaCaption": "Form preview · Standing position",
+    "videoUrl": null
+  },
+  {
+    "id": "bird-dog",
+    "name": "Bird dog",
+    "image": "/images/forearm-plank.jpg",
+    "muscleGroup": "Core",
+    "equipment": "Mat",
+    "difficulty": "Beginner",
+    "duration": 4,
+    "sets": 3,
+    "reps": 10,
+    "repUnit": "reps / side",
+    "rest": 40,
+    "description": "A slow core exercise that builds balance and back-body strength.",
+    "steps": [
+      {
+        "title": "Start on all fours",
+        "text": "Set your hands under your shoulders and knees under your hips. Keep your back long."
+      },
+      {
+        "title": "Reach an arm forward",
+        "text": "Lift one arm forward to shoulder height while keeping your hips square."
+      },
+      {
+        "title": "Reach the opposite leg",
+        "text": "Extend the opposite leg behind you. Reach long rather than high."
+      },
+      {
+        "title": "Return and switch",
+        "text": "Slowly bring both limbs back to the mat and repeat on the other side."
+      }
+    ],
+    "targetMuscles": ["Core", "Back", "Glutes"],
+    "safetyTips": [
+      "Keep your hips level instead of twisting.",
+      "Place a blanket under your knees for support.",
+      "Move slowly and stop if your lower back feels strained."
+    ],
+    "mediaCaption": "Form preview · All-fours position",
+    "videoUrl": null
+  },
+  {
+    "id": "incline-walk",
+    "name": "Incline walk",
+    "image": "/images/home.jpg",
+    "muscleGroup": "Cardio",
+    "equipment": "No equipment",
+    "difficulty": "Beginner",
+    "duration": 20,
+    "sets": 1,
+    "reps": 20,
+    "repUnit": "min",
+    "rest": 0,
+    "description": "A low-impact cardio session that raises your heart rate gently.",
+    "steps": [
+      {
+        "title": "Find your incline",
+        "text": "Choose a gentle hill outdoors or set a treadmill to a comfortable incline."
+      },
+      {
+        "title": "Start slowly",
+        "text": "Walk at an easy pace for the first few minutes so your body can warm up."
+      },
+      {
+        "title": "Settle into a rhythm",
+        "text": "Keep a pace where you can still speak in short sentences. Swing your arms naturally."
+      },
+      {
+        "title": "Cool down",
+        "text": "Lower the incline and slow your pace for the final two minutes."
+      }
+    ],
+    "targetMuscles": ["Heart", "Quadriceps", "Glutes"],
+    "safetyTips": [
+      "Hold the handrail if you feel unsteady on a treadmill.",
+      "Keep your posture tall and your steps comfortable.",
+      "Stop if you feel dizzy, short of breath, or unwell."
+    ],
+    "mediaCaption": "Form preview · Walking position",
+    "videoUrl": null
+  },
+  {
+    "id": "dead-bug",
+    "name": "Dead bug",
+    "image": "/images/mat.png",
+    "muscleGroup": "Core",
+    "equipment": "Mat",
+    "difficulty": "Intermediate",
+    "duration": 4,
+    "sets": 3,
+    "reps": 10,
+    "repUnit": "reps / side",
+    "rest": 45,
+    "description": "A controlled core exercise done lying on your back.",
+    "steps": [
+      {
+        "title": "Lie on your back",
+        "text": "Bring your knees over your hips and reach your arms toward the ceiling."
+      },
+      {
+        "title": "Lower one arm and leg",
+        "text": "Slowly lower one arm overhead and extend the opposite leg. Keep your lower back gently connected to the mat."
+      },
+      {
+        "title": "Return to center",
+        "text": "Bring the arm and leg back up, then switch sides. Move more slowly than you think you need to."
+      }
+    ],
+    "targetMuscles": ["Core", "Hip flexors", "Shoulders"],
+    "safetyTips": [
+      "Keep the range small if your lower back lifts away from the mat.",
+      "Breathe steadily instead of holding your breath.",
+      "Use one leg at a time if coordination feels difficult."
+    ],
+    "mediaCaption": "Form preview · Lying position",
+    "videoUrl": null
+  },
+  {
+    "id": "thoracic-rotation",
+    "name": "Thoracic rotation",
+    "image": "/images/seated-side-stretch.jpg",
+    "muscleGroup": "Mobility",
+    "equipment": "Mat",
+    "difficulty": "Beginner",
+    "duration": 3,
+    "sets": 2,
+    "reps": 8,
+    "repUnit": "reps / side",
+    "rest": 20,
+    "description": "A seated or kneeling rotation to free up the upper back.",
+    "steps": [
+      {
+        "title": "Set up tall",
+        "text": "Sit or kneel on your mat with a long spine. Place one hand behind your head."
+      },
+      {
+        "title": "Turn gently",
+        "text": "Rotate your upper body toward the side of the raised arm. Keep your hips facing forward."
+      },
+      {
+        "title": "Breathe and return",
+        "text": "Pause for a breath, return to center, and repeat before switching sides."
+      }
+    ],
+    "targetMuscles": ["Upper back", "Shoulders", "Core"],
+    "safetyTips": [
+      "Move from your upper back rather than your lower back.",
+      "Keep the rotation small and comfortable.",
+      "Stop if you feel pinching in your neck or back."
+    ],
+    "mediaCaption": "Form preview · Seated position",
+    "videoUrl": null
+  },
+  {
+    "id": "full-body-flow",
+    "name": "Full body flow",
+    "image": "/images/mat.png",
+    "muscleGroup": "Full body",
+    "equipment": "Mat",
+    "difficulty": "Beginner",
+    "duration": 6,
+    "sets": 1,
+    "reps": 6,
+    "repUnit": "rounds",
+    "rest": 30,
+    "description": "A short sequence that links gentle strength and mobility for the whole body.",
+    "steps": [
+      {
+        "title": "Warm up on the mat",
+        "text": "Start in a comfortable seated position and take three slow breaths."
+      },
+      {
+        "title": "Move through cat cow",
+        "text": "Come to all fours and flow gently between cat and cow shapes."
+      },
+      {
+        "title": "Add a bird dog",
+        "text": "Reach opposite arm and leg, then return and switch sides."
+      },
+      {
+        "title": "Rest in child's pose",
+        "text": "Sit back toward your heels and breathe for a few moments."
+      }
+    ],
+    "targetMuscles": ["Full body", "Core", "Shoulders", "Hips"],
+    "safetyTips": [
+      "Keep each movement slow and within a comfortable range.",
+      "Rest whenever you need to between rounds.",
+      "Stop if any movement causes sharp pain."
+    ],
+    "mediaCaption": "Form preview · Mat sequence",
+    "videoUrl": null
+  },
+  {
+    "id": "single-leg-glute-bridge",
+    "name": "Single-leg glute bridge",
+    "image": "/images/glute-bridge.jpg",
+    "muscleGroup": "Lower body",
+    "equipment": "Mat",
+    "difficulty": "Advanced",
+    "duration": 5,
+    "sets": 3,
+    "reps": 8,
+    "repUnit": "reps / side",
+    "rest": 60,
+    "description": "A challenging glute bridge variation that asks one side to do more of the work.",
+    "steps": [
+      {
+        "title": "Set up a bridge",
+        "text": "Lie on your back with knees bent and feet flat. Lift your hips into a comfortable bridge."
+      },
+      {
+        "title": "Lift one foot",
+        "text": "Keep your hips level as you lift one foot slightly off the mat."
+      },
+      {
+        "title": "Press and lower",
+        "text": "Press through the planted heel, pause, then lower your hips with control. Switch sides after the set."
+      }
+    ],
+    "targetMuscles": ["Glutes", "Hamstrings", "Core"],
+    "safetyTips": [
+      "Keep both hips level while one foot is lifted.",
+      "Only try this after a regular glute bridge feels comfortable.",
+      "Stop if your lower back starts to arch or feel strained."
+    ],
+    "mediaCaption": "Form preview · Single-leg position",
+    "videoUrl": null
+  }
+]
