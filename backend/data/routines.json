@@ -1,0 +1,92 @@
+[
+  {
+    "id": "gentle-strength",
+    "name": "Gentle strength",
+    "category": "Full body",
+    "duration": 35,
+    "description": "Build a little more strength, at your pace.",
+    "exercises": [
+      { "exerciseId": "bodyweight-squat", "sets": 3, "reps": 12 },
+      { "exerciseId": "glute-bridge", "sets": 3, "reps": 15 },
+      { "exerciseId": "reverse-lunge", "sets": 3, "reps": 10 },
+      { "exerciseId": "forearm-plank", "sets": 3, "reps": 30 },
+      { "exerciseId": "dumbbell-row", "sets": 3, "reps": 12 },
+      { "exerciseId": "bird-dog", "sets": 3, "reps": 10 },
+      { "exerciseId": "cat-cow", "sets": 2, "reps": 10 }
+    ]
+  },
+  {
+    "id": "core-care",
+    "name": "A little core care",
+    "category": "Core",
+    "duration": 20,
+    "description": "A strong, steady center for everyday life.",
+    "exercises": [
+      { "exerciseId": "forearm-plank", "sets": 3, "reps": 30 },
+      { "exerciseId": "bird-dog", "sets": 3, "reps": 10 },
+      { "exerciseId": "dead-bug", "sets": 3, "reps": 10 },
+      { "exerciseId": "shoulder-tap", "sets": 3, "reps": 10 },
+      { "exerciseId": "glute-bridge", "sets": 3, "reps": 15 },
+      { "exerciseId": "cat-cow", "sets": 2, "reps": 10 }
+    ]
+  },
+  {
+    "id": "upper-body-ease",
+    "name": "Upper body ease",
+    "category": "Upper body",
+    "duration": 25,
+    "description": "Simple strength for shoulders, back, and arms.",
+    "exercises": [
+      { "exerciseId": "dumbbell-row", "sets": 3, "reps": 12 },
+      { "exerciseId": "bicep-curl", "sets": 3, "reps": 12 },
+      { "exerciseId": "shoulder-tap", "sets": 3, "reps": 10 },
+      { "exerciseId": "thoracic-rotation", "sets": 2, "reps": 8 }
+    ]
+  },
+  {
+    "id": "gentle-full-body",
+    "name": "Gentle full body",
+    "category": "Full body",
+    "duration": 25,
+    "description": "A balanced reset for busy mornings.",
+    "exercises": [
+      { "exerciseId": "bodyweight-squat", "sets": 3, "reps": 12 },
+      { "exerciseId": "glute-bridge", "sets": 3, "reps": 15 },
+      { "exerciseId": "forearm-plank", "sets": 3, "reps": 30 },
+      { "exerciseId": "bird-dog", "sets": 3, "reps": 10 },
+      { "exerciseId": "cat-cow", "sets": 2, "reps": 10 },
+      { "exerciseId": "seated-side-stretch", "sets": 2, "reps": 30 }
+    ]
+  },
+  {
+    "id": "lower-body-love",
+    "name": "Lower body love",
+    "category": "Lower body",
+    "duration": 40,
+    "description": "Steady strength for legs and glutes.",
+    "exercises": [
+      { "exerciseId": "bodyweight-squat", "sets": 3, "reps": 12 },
+      { "exerciseId": "glute-bridge", "sets": 3, "reps": 15 },
+      { "exerciseId": "reverse-lunge", "sets": 3, "reps": 10 },
+      { "exerciseId": "glute-kickback", "sets": 3, "reps": 12 },
+      { "exerciseId": "dead-bug", "sets": 3, "reps": 10 },
+      { "exerciseId": "bird-dog", "sets": 3, "reps": 10 },
+      { "exerciseId": "cat-cow", "sets": 2, "reps": 10 },
+      { "exerciseId": "seated-side-stretch", "sets": 2, "reps": 30 }
+    ]
+  },
+  {
+    "id": "slow-steady-flow",
+    "name": "Slow & steady flow",
+    "category": "Mobility",
+    "duration": 30,
+    "description": "Unwind, lengthen, and breathe a little deeper.",
+    "exercises": [
+      { "exerciseId": "cat-cow", "sets": 2, "reps": 10 },
+      { "exerciseId": "seated-side-stretch", "sets": 2, "reps": 30 },
+      { "exerciseId": "thoracic-rotation", "sets": 2, "reps": 8 },
+      { "exerciseId": "bird-dog", "sets": 3, "reps": 10 },
+      { "exerciseId": "glute-bridge", "sets": 3, "reps": 15 }
+    ]
+  }
+]
