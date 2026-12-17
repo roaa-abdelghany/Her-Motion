@@ -6,7 +6,7 @@ const navLinks = [
   { to: '/dashboard', label: 'Dashboard' },
   { to: '/exercises', label: 'Exercises' },
   { to: '/routines', label: 'My routines' },
-  { to: '/settings', label: 'Settings' },
+  { to: '/profile', label: 'Profile' },
 ];
 
 const desktopLinkClass = ({ isActive }) =>
@@ -56,9 +56,9 @@ function SessionArea({ session, onLogout, onNavigate }) {
   return (
     <div className="flex items-center gap-3">
       <Link
-        to="/settings"
+        to="/profile"
         onClick={onNavigate}
-        aria-label="Your profile settings"
+        aria-label="Your profile"
         className="flex h-11 w-11 items-center justify-center rounded-full bg-blush text-xs font-semibold text-deep-rose focus:outline-none focus-visible:ring-2 focus-visible:ring-deep-rose dark:bg-stone-700 dark:text-blush"
       >
         {initial}

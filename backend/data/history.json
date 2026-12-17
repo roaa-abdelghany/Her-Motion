@@ -1,0 +1,110 @@
+[
+  {
+    "id": "history-1",
+    "daysAgo": 0,
+    "routineId": "lower-body-love",
+    "routineName": "Lower body love",
+    "duration": 40,
+    "calories": 200,
+    "muscleGroups": ["Lower body", "Core", "Mobility"]
+  },
+  {
+    "id": "history-2",
+    "daysAgo": 1,
+    "routineId": "gentle-full-body",
+    "routineName": "Gentle full body",
+    "duration": 25,
+    "calories": 125,
+    "muscleGroups": ["Full body", "Core", "Mobility"]
+  },
+  {
+    "id": "history-3",
+    "daysAgo": 2,
+    "routineId": "core-care",
+    "routineName": "A little core care",
+    "duration": 20,
+    "calories": 100,
+    "muscleGroups": ["Core", "Lower body", "Mobility"]
+  },
+  {
+    "id": "history-4",
+    "daysAgo": 4,
+    "routineId": "upper-body-ease",
+    "routineName": "Upper body ease",
+    "duration": 25,
+    "calories": 125,
+    "muscleGroups": ["Upper body", "Core", "Mobility"]
+  },
+  {
+    "id": "history-5",
+    "daysAgo": 5,
+    "routineId": "slow-steady-flow",
+    "routineName": "Slow & steady flow",
+    "duration": 30,
+    "calories": 150,
+    "muscleGroups": ["Mobility", "Core", "Lower body"]
+  },
+  {
+    "id": "history-6",
+    "daysAgo": 7,
+    "routineId": "gentle-strength",
+    "routineName": "Gentle strength",
+    "duration": 35,
+    "calories": 175,
+    "muscleGroups": ["Full body", "Lower body", "Upper body"]
+  },
+  {
+    "id": "history-7",
+    "daysAgo": 8,
+    "routineId": "core-care",
+    "routineName": "A little core care",
+    "duration": 20,
+    "calories": 100,
+    "muscleGroups": ["Core", "Lower body", "Mobility"]
+  },
+  {
+    "id": "history-8",
+    "daysAgo": 10,
+    "routineId": "gentle-full-body",
+    "routineName": "Gentle full body",
+    "duration": 25,
+    "calories": 125,
+    "muscleGroups": ["Full body", "Core", "Mobility"]
+  },
+  {
+    "id": "history-9",
+    "daysAgo": 11,
+    "routineId": "upper-body-ease",
+    "routineName": "Upper body ease",
+    "duration": 25,
+    "calories": 125,
+    "muscleGroups": ["Upper body", "Core", "Mobility"]
+  },
+  {
+    "id": "history-10",
+    "daysAgo": 13,
+    "routineId": "slow-steady-flow",
+    "routineName": "Slow & steady flow",
+    "duration": 30,
+    "calories": 150,
+    "muscleGroups": ["Mobility", "Core", "Lower body"]
+  },
+  {
+    "id": "history-11",
+    "daysAgo": 15,
+    "routineId": "lower-body-love",
+    "routineName": "Lower body love",
+    "duration": 40,
+    "calories": 200,
+    "muscleGroups": ["Lower body", "Core", "Mobility"]
+  },
+  {
+    "id": "history-12",
+    "daysAgo": 18,
+    "routineId": "gentle-strength",
+    "routineName": "Gentle strength",
+    "duration": 35,
+    "calories": 175,
+    "muscleGroups": ["Full body", "Lower body", "Upper body"]
+  }
+]

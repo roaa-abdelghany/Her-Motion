@@ -1,0 +1,20 @@
+export const initialSettings = {
+  firstName: 'Amelia',
+  lastName: 'Morgan',
+  email: 'amelia.morgan@email.com',
+  location: 'Seattle, WA',
+  timeZone: 'Pacific Time (US & Canada)',
+  workoutsPerWeek: 4,
+  weeklyGoal: 120,
+  experience: 'Building confidence',
+  sessionLength: '25-40 minutes',
+  units: 'Metric - kg, cm',
+  goals: ['Build strength', 'Feel more energized'],
+  equipment: ['Mat', 'Dumbbells'],
+  notifications: {
+    reminders: true,
+    weeklyPlan: true,
+    milestones: true,
+    community: false,
+  },
+};

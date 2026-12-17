@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Route, Routes, useLocation } from 'react-router-dom';
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
 import Home from './pages/Home.jsx';
 import Dashboard from './pages/Dashboard.jsx';
@@ -12,6 +12,8 @@ import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import Settings from './pages/Settings.jsx';
 import NotFound from './pages/NotFound.jsx';
+import Profile from './pages/Profile.jsx';
+import ProtectedRoute from './components/ProtectedRoute.jsx';
 import { exercises } from './data/exercises.js';
 import { initialFavoriteRoutineIds, initialRoutines } from './data/routines.js';
 import { initialHistory } from './data/history.js';
@@ -20,6 +22,8 @@ import { useLocalStorage } from './hooks/useLocalStorage.js';
 
 function App() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const [accounts, setAccounts] = useLocalStorage('her-motion-accounts', {});
   const [routines, setRoutines] = useLocalStorage('her-motion-routines', initialRoutines);
   const [favoriteRoutineIds, setFavoriteRoutineIds] = useLocalStorage(
     'her-motion-favorite-routines',
@@ -92,16 +96,30 @@ function App() {
     setHistory((currentHistory) => [entry, ...currentHistory]);
   }
 
-  function handleLogin(user) {
-    setSession(user);
+  function handleLogin(user, isNewAccount = false) {
+    const key = user.email.toLowerCase();
+    let saved = null;
+    if (!isNewAccount) {
+      saved = accounts[key] || (settings.email.toLowerCase() === key ? settings : null);
+    }
+    const [emailFirst, ...emailRest] = user.name.split(' ');
+    const firstName = saved ? saved.firstName : emailFirst;
+    const lastName = saved ? saved.lastName : emailRest.join(' ');
+
+    setSession({ name: `${firstName} ${lastName}`.trim(), email: user.email });
+    setSettings({ ...settings, firstName, lastName, email: user.email });
+    setAccounts({ ...accounts, [key]: { firstName, lastName } });
   }
 
   function handleLogout() {
     setSession(null);
+    navigate('/login');
   }
 
   function handleSaveSettings(nextSettings) {
     setSettings(nextSettings);
+    const { firstName, lastName, email } = nextSettings;
+    setAccounts({ ...accounts, [email.toLowerCase()]: { firstName, lastName } });
     if (session) {
       setSession({
         ...session,
@@ -122,7 +140,9 @@ function App() {
         <Route
           path="/dashboard"
           element={
-            <Dashboard history={history} settings={settings} session={session} />
+            <ProtectedRoute session={session}>
+              <Dashboard history={history} settings={settings} session={session} />
+            </ProtectedRoute>
           }
         />
         <Route
@@ -162,23 +182,27 @@ function App() {
         <Route
           path="/routines/new"
           element={
-            <RoutineForm
+            <ProtectedRoute session={session}>
+              <RoutineForm
               key={location.pathname}
               routines={routines}
               exercises={exercises}
               onSaveRoutine={handleSaveRoutine}
             />
+            </ProtectedRoute>
           }
         />
         <Route
           path="/routines/:id/edit"
           element={
-            <RoutineForm
+            <ProtectedRoute session={session}>
+              <RoutineForm
               key={location.pathname}
               routines={routines}
               exercises={exercises}
               onSaveRoutine={handleSaveRoutine}
             />
+            </ProtectedRoute>
           }
         />
         <Route
@@ -198,7 +222,8 @@ function App() {
         <Route
           path="/settings"
           element={
-            <Settings
+            <ProtectedRoute session={session}>
+              <Settings
               settings={settings}
               session={session}
               theme={theme}
@@ -206,6 +231,15 @@ function App() {
               onThemeChange={handleThemeChange}
               onLogout={handleLogout}
             />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute session={session}>
+              <Profile settings={settings} onLogout={handleLogout} />
+            </ProtectedRoute>
           }
         />
         <Route path="*" element={<NotFound />} />

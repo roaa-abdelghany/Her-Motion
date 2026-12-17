@@ -59,7 +59,7 @@ function Register({ session, onLogin }) {
     }
 
     // Only the display name and email are stored. Passwords are never persisted.
-    onLogin({ name: form.name.trim(), email: form.email.trim() });
+    onLogin({ name: form.name.trim(), email: form.email.trim() }, true);
     setForm({ name: '', email: '', password: '', confirmPassword: '' });
     navigate('/dashboard');
   }
