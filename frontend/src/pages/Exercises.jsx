@@ -2,16 +2,22 @@ import { useEffect, useState } from 'react';
 import AddToRoutineModal from '../components/AddToRoutineModal.jsx';
 import Button from '../components/Button.jsx';
 import EmptyState from '../components/EmptyState.jsx';
+import ErrorBox from '../components/ErrorBox.jsx';
 import ExerciseCard from '../components/ExerciseCard.jsx';
 import InputField from '../components/InputField.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import Pagination from '../components/Pagination.jsx';
 import SelectField from '../components/SelectField.jsx';
+import Skeleton from '../components/Skeleton.jsx';
+import { useData } from '../hooks/useData.js';
 import { useDebounce } from '../hooks/useDebounce.js';
+import { useToast } from '../hooks/useToast.js';
 
 const PAGE_SIZE = 6;
 
-function Exercises({ exercises, routines, onAddExerciseToRoutine }) {
+function Exercises() {
+  const { exercises, routines, loading, error, reload, addExerciseToRoutine } = useData();
+  const { showToast } = useToast();
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search, 300);
   const [muscleGroup, setMuscleGroup] = useState('All');
@@ -20,7 +26,6 @@ function Exercises({ exercises, routines, onAddExerciseToRoutine }) {
   const [sort, setSort] = useState('Recommended');
   const [page, setPage] = useState(1);
   const [selectedExercise, setSelectedExercise] = useState(null);
-  const [status, setStatus] = useState('');
 
   const muscleGroups = ['All', ...new Set(exercises.map((exercise) => exercise.muscleGroup))];
   const equipmentOptions = [
@@ -73,12 +78,18 @@ function Exercises({ exercises, routines, onAddExerciseToRoutine }) {
     setPage(1);
   }
 
-  function handleAddExercise(routineId, exerciseId, sets, reps) {
-    onAddExerciseToRoutine(routineId, exerciseId, sets, reps);
-    const routine = routines.find((item) => item.id === routineId);
-    const exercise = exercises.find((item) => item.id === exerciseId);
-    setStatus(`${exercise?.name || 'Exercise'} was added to ${routine?.name || 'your routine'}.`);
-    setSelectedExercise(null);
+  async function handleAddExercise(routineId, exerciseId, sets, reps) {
+    try {
+      const routine = await addExerciseToRoutine(routineId, exerciseId, sets, reps);
+      const exercise = exercises.find((item) => item.id === exerciseId);
+      showToast(
+        `${exercise?.name || 'Exercise'} was added to ${routine?.name || 'your routine'}.`,
+        'success'
+      );
+      setSelectedExercise(null);
+    } catch (addError) {
+      showToast(addError.message || 'Could not add the exercise. Please try again.', 'error');
+    }
   }
 
   return (
@@ -89,6 +100,21 @@ function Exercises({ exercises, routines, onAddExerciseToRoutine }) {
         description="Clear guidance for every body, every goal, and wherever you're starting."
       />
 
+      {loading ? (
+        <div role="status" aria-busy="true" className="mt-8">
+          <span className="sr-only">Loading exercises…</span>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: PAGE_SIZE }, (_, index) => (
+              <Skeleton key={index} className="h-72 w-full" />
+            ))}
+          </div>
+        </div>
+      ) : error ? (
+        <div className="mt-8">
+          <ErrorBox message={error} onRetry={reload} />
+        </div>
+      ) : (
+        <>
       <div className="mt-6 flex items-center gap-4 rounded-2xl border border-stone-300/60 bg-white p-5 dark:border-stone-700 dark:bg-stone-800">
         <div>
           <h2 className="text-sm font-medium app-heading">
@@ -99,15 +125,6 @@ function Exercises({ exercises, routines, onAddExerciseToRoutine }) {
           </p>
         </div>
       </div>
-
-      {status && (
-        <p
-          role="status"
-          className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"
-        >
-          {status}
-        </p>
-      )}
 
       <div className="mt-8 space-y-3">
         <div className="flex flex-col gap-3 sm:flex-row">
@@ -227,6 +244,8 @@ function Exercises({ exercises, routines, onAddExerciseToRoutine }) {
         </div>
         <Button to="/routines/new">+ Create a routine</Button>
       </div>
+        </>
+      )}
 
       <AddToRoutineModal
         exercise={selectedExercise}

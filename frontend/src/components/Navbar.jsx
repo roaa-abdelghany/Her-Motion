@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth.js';
 import { useFocusTrap } from '../hooks/useFocusTrap.js';
 
 const navLinks = [
@@ -74,7 +75,8 @@ function SessionArea({ session, onLogout, onNavigate }) {
   );
 }
 
-function Navbar({ session, onLogout }) {
+function Navbar() {
+  const { session, logout } = useAuth();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const closeButtonRef = useRef(null);
   const drawerRef = useRef(null);
@@ -122,7 +124,7 @@ function Navbar({ session, onLogout }) {
 
         <div className="flex items-center gap-3">
           <div className="hidden lg:block">
-            <SessionArea session={session} onLogout={onLogout} />
+            <SessionArea session={session} onLogout={logout} />
           </div>
 
           <button
@@ -145,7 +147,7 @@ function Navbar({ session, onLogout }) {
             type="button"
             aria-label="Close menu"
             onClick={closeDrawer}
-            className="absolute inset-0 h-full w-full bg-stone-900/40"
+            className="absolute inset-0 h-full w-full bg-stone-900/40 motion-safe:animate-fade-in"
           />
 
           <div
@@ -154,7 +156,7 @@ function Navbar({ session, onLogout }) {
             role="dialog"
             aria-modal="true"
             aria-label="Mobile navigation"
-            className="absolute right-0 top-0 flex h-full w-72 max-w-[85vw] flex-col bg-white shadow-xl dark:bg-stone-800"
+            className="absolute right-0 top-0 flex h-full w-72 max-w-[85vw] flex-col bg-white shadow-xl motion-safe:animate-drawer-in dark:bg-stone-800"
           >
             <div className="flex items-center justify-between border-b border-stone-200 p-4 dark:border-stone-700">
               <span className="font-heading text-base font-medium app-heading">Menu</span>
@@ -184,7 +186,7 @@ function Navbar({ session, onLogout }) {
                 <SessionArea
                   session={session}
                   onLogout={() => {
-                    onLogout();
+                    logout();
                     closeDrawer();
                   }}
                   onNavigate={closeDrawer}
