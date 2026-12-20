@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import AddToRoutineModal from '../components/AddToRoutineModal.jsx';
 import Button from '../components/Button.jsx';
 import EmptyState from '../components/EmptyState.jsx';
@@ -11,86 +12,173 @@ import SelectField from '../components/SelectField.jsx';
 import Skeleton from '../components/Skeleton.jsx';
 import { useData } from '../hooks/useData.js';
 import { useDebounce } from '../hooks/useDebounce.js';
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { useToast } from '../hooks/useToast.js';
 
 const PAGE_SIZE = 6;
+const SORT_OPTIONS = ['Recommended', 'Alphabetical', 'Duration'];
+const DEFAULT_FILTERS = {
+  q: '',
+  muscle: 'All',
+  equipment: 'All equipment',
+  difficulty: 'All difficulties',
+  sort: 'Recommended',
+  page: 1,
+};
 
 function Exercises() {
   const { exercises, routines, loading, error, reload, addExerciseToRoutine } = useData();
   const { showToast } = useToast();
-  const [search, setSearch] = useState('');
-  const debouncedSearch = useDebounce(search, 300);
-  const [muscleGroup, setMuscleGroup] = useState('All');
-  const [equipment, setEquipment] = useState('All equipment');
-  const [difficulty, setDifficulty] = useState('All difficulties');
-  const [sort, setSort] = useState('Recommended');
-  const [page, setPage] = useState(1);
+  const [searchParams, setSearchParams] = useSearchParams();
   const [selectedExercise, setSelectedExercise] = useState(null);
+  useDocumentTitle('Exercises');
 
-  const muscleGroups = ['All', ...new Set(exercises.map((exercise) => exercise.muscleGroup))];
-  const equipmentOptions = [
-    'All equipment',
-    ...new Set(exercises.map((exercise) => exercise.equipment)),
-  ];
-  const difficultyOptions = [
-    'All difficulties',
-    ...new Set(exercises.map((exercise) => exercise.difficulty)),
-  ];
+  // Filter option lists only change when the exercise data changes.
+  const { muscleGroups, equipmentOptions, difficultyOptions } = useMemo(
+    () => ({
+      muscleGroups: ['All', ...new Set(exercises.map((exercise) => exercise.muscleGroup))],
+      equipmentOptions: [
+        'All equipment',
+        ...new Set(exercises.map((exercise) => exercise.equipment)),
+      ],
+      difficultyOptions: [
+        'All difficulties',
+        ...new Set(exercises.map((exercise) => exercise.difficulty)),
+      ],
+    }),
+    [exercises]
+  );
 
+  // Filters live in the URL, so the view survives a refresh and can be bookmarked.
+  // Missing or invalid values fall back to the defaults.
+  const urlSearch = searchParams.get('q') || '';
+  const rawMuscle = searchParams.get('muscle');
+  const muscleGroup = muscleGroups.includes(rawMuscle) ? rawMuscle : DEFAULT_FILTERS.muscle;
+  const rawEquipment = searchParams.get('equipment');
+  const equipment = equipmentOptions.includes(rawEquipment)
+    ? rawEquipment
+    : DEFAULT_FILTERS.equipment;
+  const rawDifficulty = searchParams.get('difficulty');
+  const difficulty = difficultyOptions.includes(rawDifficulty)
+    ? rawDifficulty
+    : DEFAULT_FILTERS.difficulty;
+  const rawSort = searchParams.get('sort');
+  const sort = SORT_OPTIONS.includes(rawSort) ? rawSort : DEFAULT_FILTERS.sort;
+  const rawPage = Number.parseInt(searchParams.get('page') || '1', 10);
+  const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : DEFAULT_FILTERS.page;
+
+  // The input updates while typing; its debounced copy is what gets saved in the URL.
+  const [search, setSearch] = useState(urlSearch);
+  const debouncedSearch = useDebounce(search, 300);
+
+  function updateParams(changes, options = {}) {
+    const nextParams = new URLSearchParams(searchParams);
+    Object.entries(changes).forEach(([key, value]) => {
+      const isDefault =
+        value === undefined ||
+        value === null ||
+        value === '' ||
+        value === DEFAULT_FILTERS[key];
+      if (isDefault) {
+        nextParams.delete(key);
+      } else {
+        nextParams.set(key, String(value));
+      }
+    });
+    setSearchParams(nextParams, options);
+  }
+
+  // Keep the input in sync when the URL changes from Back/Forward or Clear filters.
   useEffect(() => {
-    setPage(1);
-  }, [debouncedSearch, muscleGroup, equipment, difficulty, sort]);
-
-  const filteredExercises = exercises.filter((exercise) => {
-    const searchText = `${exercise.name} ${exercise.muscleGroup} ${exercise.equipment}`.toLowerCase();
-    const matchesSearch =
-      debouncedSearch.trim() === '' ||
-      searchText.includes(debouncedSearch.trim().toLowerCase());
-    const matchesMuscle = muscleGroup === 'All' || exercise.muscleGroup === muscleGroup;
-    const matchesEquipment =
-      equipment === 'All equipment' || exercise.equipment === equipment;
-    const matchesDifficulty =
-      difficulty === 'All difficulties' || exercise.difficulty === difficulty;
-
-    return matchesSearch && matchesMuscle && matchesEquipment && matchesDifficulty;
-  });
-
-  const sortedExercises = [...filteredExercises];
-  if (sort === 'Alphabetical') {
-    sortedExercises.sort((a, b) => a.name.localeCompare(b.name));
-  }
-  if (sort === 'Duration') {
-    sortedExercises.sort((a, b) => a.duration - b.duration || a.name.localeCompare(b.name));
-  }
-
-  const totalPages = Math.max(1, Math.ceil(sortedExercises.length / PAGE_SIZE));
-  const safePage = Math.min(page, totalPages);
-  const startIndex = (safePage - 1) * PAGE_SIZE;
-  const pageExercises = sortedExercises.slice(startIndex, startIndex + PAGE_SIZE);
-  const endIndex = Math.min(startIndex + PAGE_SIZE, sortedExercises.length);
-
-  function resetFilters() {
-    setSearch('');
-    setMuscleGroup('All');
-    setEquipment('All equipment');
-    setDifficulty('All difficulties');
-    setSort('Recommended');
-    setPage(1);
-  }
-
-  async function handleAddExercise(routineId, exerciseId, sets, reps) {
-    try {
-      const routine = await addExerciseToRoutine(routineId, exerciseId, sets, reps);
-      const exercise = exercises.find((item) => item.id === exerciseId);
-      showToast(
-        `${exercise?.name || 'Exercise'} was added to ${routine?.name || 'your routine'}.`,
-        'success'
-      );
-      setSelectedExercise(null);
-    } catch (addError) {
-      showToast(addError.message || 'Could not add the exercise. Please try again.', 'error');
+    if (urlSearch !== debouncedSearch) {
+      setSearch(urlSearch);
     }
-  }
+  }, [urlSearch]);
+
+  // Write the debounced search text to the URL. replace: true keeps Back useful while typing.
+  useEffect(() => {
+    if (debouncedSearch !== search || debouncedSearch === urlSearch) {
+      return;
+    }
+
+    const nextParams = new URLSearchParams(searchParams);
+    if (debouncedSearch.trim() === '') {
+      nextParams.delete('q');
+    } else {
+      nextParams.set('q', debouncedSearch);
+    }
+    nextParams.delete('page');
+    setSearchParams(nextParams, { replace: true });
+  }, [debouncedSearch, search, urlSearch, searchParams, setSearchParams]);
+
+  // Filtering is memoized so typing or opening the modal does not redo the work.
+  const filteredExercises = useMemo(() => {
+    const searchTerm = urlSearch.trim().toLowerCase();
+
+    return exercises.filter((exercise) => {
+      const searchText = `${exercise.name} ${exercise.muscleGroup} ${exercise.equipment}`.toLowerCase();
+      const matchesSearch = searchTerm === '' || searchText.includes(searchTerm);
+      const matchesMuscle = muscleGroup === 'All' || exercise.muscleGroup === muscleGroup;
+      const matchesEquipment =
+        equipment === 'All equipment' || exercise.equipment === equipment;
+      const matchesDifficulty =
+        difficulty === 'All difficulties' || exercise.difficulty === difficulty;
+
+      return matchesSearch && matchesMuscle && matchesEquipment && matchesDifficulty;
+    });
+  }, [exercises, urlSearch, muscleGroup, equipment, difficulty]);
+
+  // Sorting is memoized separately so it only re-runs when the filtered list or sort changes.
+  const sortedExercises = useMemo(() => {
+    const nextExercises = [...filteredExercises];
+    if (sort === 'Alphabetical') {
+      nextExercises.sort((a, b) => a.name.localeCompare(b.name));
+    }
+    if (sort === 'Duration') {
+      nextExercises.sort((a, b) => a.duration - b.duration || a.name.localeCompare(b.name));
+    }
+    return nextExercises;
+  }, [filteredExercises, sort]);
+
+  // Pagination maths only runs when the sorted list or page number changes.
+  const { totalPages, safePage, startIndex, endIndex, pageExercises } = useMemo(() => {
+    const pages = Math.max(1, Math.ceil(sortedExercises.length / PAGE_SIZE));
+    const currentPage = Math.min(page, pages);
+    const start = (currentPage - 1) * PAGE_SIZE;
+
+    return {
+      totalPages: pages,
+      safePage: currentPage,
+      startIndex: start,
+      endIndex: Math.min(start + PAGE_SIZE, sortedExercises.length),
+      pageExercises: sortedExercises.slice(start, start + PAGE_SIZE),
+    };
+  }, [sortedExercises, page]);
+
+  // Stable callbacks keep memoized cards from re-rendering for no reason.
+  const closeAddModal = useCallback(() => setSelectedExercise(null), []);
+
+  const resetFilters = useCallback(() => {
+    setSearch('');
+    setSearchParams(new URLSearchParams());
+  }, [setSearchParams]);
+
+  const handleAddExercise = useCallback(
+    async (routineId, exerciseId, sets, reps) => {
+      try {
+        const routine = await addExerciseToRoutine(routineId, exerciseId, sets, reps);
+        const exercise = exercises.find((item) => item.id === exerciseId);
+        showToast(
+          `${exercise?.name || 'Exercise'} was added to ${routine?.name || 'your routine'}.`,
+          'success'
+        );
+        setSelectedExercise(null);
+      } catch (addError) {
+        showToast(addError.message || 'Could not add the exercise. Please try again.', 'error');
+      }
+    },
+    [addExerciseToRoutine, exercises, showToast]
+  );
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 md:px-8 md:py-12">
@@ -145,7 +233,7 @@ function Exercises() {
               label="Filter by equipment"
               hideLabel
               value={equipment}
-              onChange={(event) => setEquipment(event.target.value)}
+              onChange={(event) => updateParams({ equipment: event.target.value, page: 1 })}
               options={equipmentOptions}
               className="min-w-40"
             />
@@ -154,7 +242,7 @@ function Exercises() {
               label="Filter by difficulty"
               hideLabel
               value={difficulty}
-              onChange={(event) => setDifficulty(event.target.value)}
+              onChange={(event) => updateParams({ difficulty: event.target.value, page: 1 })}
               options={difficultyOptions}
               className="min-w-40"
             />
@@ -170,7 +258,7 @@ function Exercises() {
                 key={group}
                 type="button"
                 aria-pressed={isActive}
-                onClick={() => setMuscleGroup(group)}
+                onClick={() => updateParams({ muscle: group, page: 1 })}
                 className={[
                   'min-h-11 rounded-full px-4 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-deep-rose',
                   isActive
@@ -196,8 +284,8 @@ function Exercises() {
           label="Sort exercises"
           hideLabel
           value={sort}
-          onChange={(event) => setSort(event.target.value)}
-          options={['Recommended', 'Alphabetical', 'Duration']}
+          onChange={(event) => updateParams({ sort: event.target.value, page: 1 })}
+          options={SORT_OPTIONS}
           className="w-40"
         />
       </div>
@@ -205,11 +293,7 @@ function Exercises() {
       {pageExercises.length > 0 ? (
         <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {pageExercises.map((exercise) => (
-            <ExerciseCard
-              key={exercise.id}
-              exercise={exercise}
-              onQuickAdd={setSelectedExercise}
-            />
+            <ExerciseCard key={exercise.id} exercise={exercise} onQuickAdd={setSelectedExercise} />
           ))}
         </div>
       ) : (
@@ -229,7 +313,11 @@ function Exercises() {
 
       <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-stone-200 pt-6 dark:border-stone-700 sm:flex-row">
         <p className="text-xs app-muted">A little discovery goes a long way.</p>
-        <Pagination currentPage={safePage} totalPages={totalPages} onPageChange={setPage} />
+        <Pagination
+          currentPage={safePage}
+          totalPages={totalPages}
+          onPageChange={(nextPage) => updateParams({ page: nextPage })}
+        />
       </div>
 
       <div className="mt-12 flex flex-col gap-4 rounded-2xl bg-blush/60 p-6 dark:bg-stone-800 sm:flex-row sm:items-center sm:justify-between md:p-8">
@@ -250,7 +338,7 @@ function Exercises() {
       <AddToRoutineModal
         exercise={selectedExercise}
         routines={routines}
-        onClose={() => setSelectedExercise(null)}
+        onClose={closeAddModal}
         onSubmit={handleAddExercise}
       />
     </div>

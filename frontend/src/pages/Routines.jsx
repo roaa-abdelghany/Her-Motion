@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import Button from '../components/Button.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import ErrorBox from '../components/ErrorBox.jsx';
@@ -11,8 +12,19 @@ import Skeleton from '../components/Skeleton.jsx';
 import Spinner from '../components/Spinner.jsx';
 import { routineCategories } from '../data/routines.js';
 import { useData } from '../hooks/useData.js';
+import { useDebounce } from '../hooks/useDebounce.js';
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { useToast } from '../hooks/useToast.js';
 import { getLastUsedForRoutine } from '../utils/stats.js';
+
+const categoryOptions = ['All categories', ...routineCategories];
+const SORT_OPTIONS = ['Recently used', 'Alphabetical', 'Duration'];
+const DEFAULT_FILTERS = {
+  q: '',
+  category: 'All categories',
+  sort: 'Recently used',
+  filter: 'all',
+};
 
 function Routines() {
   const {
@@ -27,70 +39,145 @@ function Routines() {
     removeRoutine,
   } = useData();
   const { showToast } = useToast();
-  const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('All categories');
-  const [sort, setSort] = useState('Recently used');
-  const [filterMode, setFilterMode] = useState('all');
+  const [searchParams, setSearchParams] = useSearchParams();
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  useDocumentTitle('My routines');
 
-  const searchText = search.trim().toLowerCase();
+  // Filters live in the URL, so the view survives a refresh and can be bookmarked.
+  // Missing or invalid values fall back to the defaults.
+  const urlSearch = searchParams.get('q') || '';
+  const rawCategory = searchParams.get('category');
+  const category = categoryOptions.includes(rawCategory)
+    ? rawCategory
+    : DEFAULT_FILTERS.category;
+  const rawSort = searchParams.get('sort');
+  const sort = SORT_OPTIONS.includes(rawSort) ? rawSort : DEFAULT_FILTERS.sort;
+  const rawFilter = searchParams.get('filter');
+  const filterMode = ['all', 'favorites'].includes(rawFilter)
+    ? rawFilter
+    : DEFAULT_FILTERS.filter;
 
-  const filteredRoutines = routines.filter((routine) => {
-    const matchesSearch =
-      searchText === '' ||
-      `${routine.name} ${routine.description} ${routine.category}`
-        .toLowerCase()
-        .includes(searchText);
-    const matchesCategory =
-      category === 'All categories' || routine.category === category;
-    const matchesFavorite =
-      filterMode === 'all' || favoriteRoutineIds.includes(routine.id);
+  // The input updates while typing; its debounced copy is what gets saved in the URL.
+  const [search, setSearch] = useState(urlSearch);
+  const debouncedSearch = useDebounce(search, 300);
 
-    return matchesSearch && matchesCategory && matchesFavorite;
-  });
-
-  const sortedRoutines = [...filteredRoutines];
-  if (sort === 'Recently used') {
-    sortedRoutines.sort((a, b) => {
-      const lastUsedA = getLastUsedForRoutine(a.id, history) || '';
-      const lastUsedB = getLastUsedForRoutine(b.id, history) || '';
-      return lastUsedB.localeCompare(lastUsedA) || a.name.localeCompare(b.name);
+  function updateParams(changes, options = {}) {
+    const nextParams = new URLSearchParams(searchParams);
+    Object.entries(changes).forEach(([key, value]) => {
+      const isDefault =
+        value === undefined ||
+        value === null ||
+        value === '' ||
+        value === DEFAULT_FILTERS[key];
+      if (isDefault) {
+        nextParams.delete(key);
+      } else {
+        nextParams.set(key, String(value));
+      }
     });
-  }
-  if (sort === 'Alphabetical') {
-    sortedRoutines.sort((a, b) => a.name.localeCompare(b.name));
-  }
-  if (sort === 'Duration') {
-    sortedRoutines.sort((a, b) => a.duration - b.duration || a.name.localeCompare(b.name));
+    setSearchParams(nextParams, options);
   }
 
-  function resetFilters() {
+  // Keep the input in sync when the URL changes from Back/Forward or Clear filters.
+  useEffect(() => {
+    if (urlSearch !== debouncedSearch) {
+      setSearch(urlSearch);
+    }
+  }, [urlSearch]);
+
+  // Write the debounced search text to the URL. replace: true keeps Back useful while typing.
+  useEffect(() => {
+    if (debouncedSearch !== search || debouncedSearch === urlSearch) {
+      return;
+    }
+
+    const nextParams = new URLSearchParams(searchParams);
+    if (debouncedSearch.trim() === '') {
+      nextParams.delete('q');
+    } else {
+      nextParams.set('q', debouncedSearch);
+    }
+    setSearchParams(nextParams, { replace: true });
+  }, [debouncedSearch, search, urlSearch, searchParams, setSearchParams]);
+
+  // The last-used date per routine is computed once per history change, not once per render.
+  const lastUsedByRoutine = useMemo(() => {
+    const lookup = {};
+    routines.forEach((routine) => {
+      lookup[routine.id] = getLastUsedForRoutine(routine.id, history);
+    });
+    return lookup;
+  }, [routines, history]);
+
+  // Filtering is memoized so toggling a modal or favorite does not refilter the whole list.
+  const filteredRoutines = useMemo(() => {
+    const searchText = urlSearch.trim().toLowerCase();
+
+    return routines.filter((routine) => {
+      const matchesSearch =
+        searchText === '' ||
+        `${routine.name} ${routine.description} ${routine.category}`
+          .toLowerCase()
+          .includes(searchText);
+      const matchesCategory =
+        category === 'All categories' || routine.category === category;
+      const matchesFavorite =
+        filterMode === 'all' || favoriteRoutineIds.includes(routine.id);
+
+      return matchesSearch && matchesCategory && matchesFavorite;
+    });
+  }, [routines, urlSearch, category, filterMode, favoriteRoutineIds]);
+
+  // Sorting only re-runs when the filtered list, sort option, or last-used dates change.
+  const sortedRoutines = useMemo(() => {
+    const nextRoutines = [...filteredRoutines];
+
+    if (sort === 'Recently used') {
+      nextRoutines.sort((a, b) => {
+        const lastUsedA = lastUsedByRoutine[a.id] || '';
+        const lastUsedB = lastUsedByRoutine[b.id] || '';
+        return lastUsedB.localeCompare(lastUsedA) || a.name.localeCompare(b.name);
+      });
+    }
+    if (sort === 'Alphabetical') {
+      nextRoutines.sort((a, b) => a.name.localeCompare(b.name));
+    }
+    if (sort === 'Duration') {
+      nextRoutines.sort((a, b) => a.duration - b.duration || a.name.localeCompare(b.name));
+    }
+
+    return nextRoutines;
+  }, [filteredRoutines, sort, lastUsedByRoutine]);
+
+  const resetFilters = useCallback(() => {
     setSearch('');
-    setCategory('All categories');
-    setSort('Recently used');
-    setFilterMode('all');
-  }
+    setSearchParams(new URLSearchParams());
+  }, [setSearchParams]);
 
-  function handleToggleFavorite(routineId) {
-    const routine = routines.find((item) => item.id === routineId);
-    const wasFavorite = favoriteRoutineIds.includes(routineId);
-    toggleFavorite(routineId);
-    showToast(
-      wasFavorite
-        ? `${routine?.name || 'Routine'} was removed from favorites.`
-        : `${routine?.name || 'Routine'} was added to favorites.`,
-      'success'
-    );
-  }
+  // Stable callbacks keep memoized RoutineCard items from re-rendering.
+  const handleToggleFavorite = useCallback(
+    (routineId) => {
+      const routine = routines.find((item) => item.id === routineId);
+      const wasFavorite = favoriteRoutineIds.includes(routineId);
+      toggleFavorite(routineId);
+      showToast(
+        wasFavorite
+          ? `${routine?.name || 'Routine'} was removed from favorites.`
+          : `${routine?.name || 'Routine'} was added to favorites.`,
+        'success'
+      );
+    },
+    [routines, favoriteRoutineIds, toggleFavorite, showToast]
+  );
 
-  function closeDeleteModal() {
+  const closeDeleteModal = useCallback(() => {
     if (!isDeleting) {
       setDeleteTarget(null);
     }
-  }
+  }, [isDeleting]);
 
-  async function confirmDelete() {
+  const confirmDelete = useCallback(async () => {
     if (!deleteTarget) {
       return;
     }
@@ -100,17 +187,12 @@ function Routines() {
       await removeRoutine(deleteTarget.id);
       showToast(`“${deleteTarget.name}” was deleted.`, 'success');
       setDeleteTarget(null);
-    } catch (deleteError) {
-      showToast(
-        deleteError.message || 'Could not delete the routine. Please try again.',
-        'error'
-      );
+    } catch {
+      // DataContext already restored the routine and showed an error toast.
     } finally {
       setIsDeleting(false);
     }
-  }
-
-  const categoryOptions = ['All categories', ...routineCategories];
+  }, [deleteTarget, removeRoutine, showToast]);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 md:px-8 md:py-12">
@@ -156,7 +238,7 @@ function Routines() {
                   label="Filter by category"
                   hideLabel
                   value={category}
-                  onChange={(event) => setCategory(event.target.value)}
+                  onChange={(event) => updateParams({ category: event.target.value })}
                   options={categoryOptions}
                   className="min-w-40"
                 />
@@ -165,8 +247,8 @@ function Routines() {
                   label="Sort routines"
                   hideLabel
                   value={sort}
-                  onChange={(event) => setSort(event.target.value)}
-                  options={['Recently used', 'Alphabetical', 'Duration']}
+                  onChange={(event) => updateParams({ sort: event.target.value })}
+                  options={SORT_OPTIONS}
                   className="min-w-40"
                 />
               </div>
@@ -176,7 +258,7 @@ function Routines() {
               <button
                 type="button"
                 aria-pressed={filterMode === 'all'}
-                onClick={() => setFilterMode('all')}
+                onClick={() => updateParams({ filter: 'all' })}
                 className={[
                   'min-h-11 rounded-full px-4 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-deep-rose',
                   filterMode === 'all'
@@ -189,7 +271,7 @@ function Routines() {
               <button
                 type="button"
                 aria-pressed={filterMode === 'favorites'}
-                onClick={() => setFilterMode('favorites')}
+                onClick={() => updateParams({ filter: 'favorites' })}
                 className={[
                   'min-h-11 rounded-full px-4 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-deep-rose',
                   filterMode === 'favorites'
@@ -213,7 +295,7 @@ function Routines() {
                   key={routine.id}
                   routine={routine}
                   exercises={exercises}
-                  lastUsed={getLastUsedForRoutine(routine.id, history)}
+                  lastUsed={lastUsedByRoutine[routine.id] || null}
                   isFavorite={favoriteRoutineIds.includes(routine.id)}
                   onToggleFavorite={handleToggleFavorite}
                   onDelete={setDeleteTarget}

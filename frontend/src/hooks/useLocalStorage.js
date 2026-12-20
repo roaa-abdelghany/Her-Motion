@@ -30,6 +30,18 @@ function readStoredValue(key, initialValue) {
   }
 }
 
+/**
+ * Works like `useState`, but also reads and writes the value in `localStorage`.
+ * Invalid JSON, a wrong stored type, or blocked storage falls back safely to `initialValue`.
+ *
+ * @param {string} key - The `localStorage` key.
+ * @param {*} initialValue - The value to use when nothing valid is stored.
+ * @returns {[*, Function]} A state value and its setter (same as `useState`).
+ *
+ * @example
+ * const [theme, setTheme] = useLocalStorage('her-motion-theme', 'light');
+ * // The value survives a page refresh; setTheme('dark') saves it.
+ */
 export function useLocalStorage(key, initialValue) {
   const [value, setValue] = useState(() => readStoredValue(key, initialValue));
 
