@@ -1,5 +1,19 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
+import {
+  SortableContext,
+  arrayMove,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
 import Button from '../components/Button.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import ErrorBox from '../components/ErrorBox.jsx';
@@ -7,9 +21,11 @@ import InputField from '../components/InputField.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import SelectField from '../components/SelectField.jsx';
 import Skeleton from '../components/Skeleton.jsx';
+import SortableRoutineExercise from '../components/SortableRoutineExercise.jsx';
 import Spinner from '../components/Spinner.jsx';
 import { routineCategories } from '../data/routines.js';
 import { useData } from '../hooks/useData.js';
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { useToast } from '../hooks/useToast.js';
 import { isWholeNumber } from '../utils/validation.js';
 
@@ -18,6 +34,7 @@ function RoutineForm() {
   const { routines, exercises, loading, error, reload } = useData();
   const isEditing = Boolean(id);
   const pageTitle = isEditing ? 'Edit routine' : 'Create a routine';
+  useDocumentTitle(pageTitle);
 
   if (loading) {
     return (
@@ -93,6 +110,37 @@ function RoutineFormFields({ existingRoutine, exercises }) {
   const [errors, setErrors] = useState({});
   const [addError, setAddError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Drag starts after a small pointer move so the buttons and inputs still click
+  // normally. The keyboard sensor uses Space to pick up and the arrow keys to move.
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
+
+  function handleDragEnd(event) {
+    const { active, over } = event;
+    if (!over || active.id === over.id) {
+      return;
+    }
+
+    setForm((currentForm) => {
+      const oldIndex = currentForm.exercises.findIndex(
+        (item) => item.exerciseId === active.id
+      );
+      const newIndex = currentForm.exercises.findIndex(
+        (item) => item.exerciseId === over.id
+      );
+      if (oldIndex === -1 || newIndex === -1) {
+        return currentForm;
+      }
+
+      return {
+        ...currentForm,
+        exercises: arrayMove(currentForm.exercises, oldIndex, newIndex),
+      };
+    });
+  }
 
   function updateField(field, value) {
     setForm((currentForm) => ({ ...currentForm, [field]: value }));
@@ -222,11 +270,8 @@ function RoutineFormFields({ existingRoutine, exercises }) {
       await saveRoutine(savedRoutine);
       showToast(isEditing ? 'Routine updated.' : 'Routine created.', 'success');
       navigate('/routines');
-    } catch (saveError) {
-      showToast(
-        saveError.message || 'Could not save the routine. Please try again.',
-        'error'
-      );
+    } catch {
+      // DataContext already rolled back the list and showed an error toast.
     } finally {
       setIsSubmitting(false);
     }
@@ -296,7 +341,8 @@ function RoutineFormFields({ existingRoutine, exercises }) {
               Exercises in this routine
             </h2>
             <p className="mt-1 text-xs app-muted">
-              Add an exercise, then set the number of sets and reps. Use the arrows to reorder.
+              Add an exercise, then set the number of sets and reps. Drag the handle or
+              use the arrows to reorder.
             </p>
           </div>
 
@@ -333,88 +379,34 @@ function RoutineFormFields({ existingRoutine, exercises }) {
               No exercises yet. Choose one above to begin.
             </p>
           ) : (
-            <ul className="mt-5 space-y-3">
-              {form.exercises.map((item, index) => {
-                const exercise = exercises.find(
-                  (entry) => entry.id === item.exerciseId
-                );
-                const rowErrors = errors.rows?.[item.exerciseId];
-
-                return (
-                  <li
-                    key={item.exerciseId}
-                    className="rounded-xl border border-stone-200 bg-cream p-4 dark:border-stone-700 dark:bg-stone-900"
-                  >
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                      <div>
-                        <p className="text-sm font-semibold app-heading">
-                          {index + 1}. {exercise?.name || item.exerciseId}
-                        </p>
-                        <p className="text-[11px] app-muted">
-                          {exercise?.muscleGroup} · {exercise?.difficulty}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => moveExercise(index, -1)}
-                          disabled={index === 0}
-                          aria-label={`Move ${exercise?.name || 'exercise'} up`}
-                          className="flex h-11 w-11 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-700 hover:bg-soft-gray focus:outline-none focus-visible:ring-2 focus-visible:ring-deep-rose disabled:cursor-not-allowed disabled:opacity-40 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-200"
-                        >
-                          ↑
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => moveExercise(index, 1)}
-                          disabled={index === form.exercises.length - 1}
-                          aria-label={`Move ${exercise?.name || 'exercise'} down`}
-                          className="flex h-11 w-11 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-700 hover:bg-soft-gray focus:outline-none focus-visible:ring-2 focus-visible:ring-deep-rose disabled:cursor-not-allowed disabled:opacity-40 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-200"
-                        >
-                          ↓
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => removeExercise(item.exerciseId)}
-                          aria-label={`Remove ${exercise?.name || 'exercise'} from routine`}
-                          className="flex h-11 w-11 items-center justify-center rounded-lg text-lg text-red-700 hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 dark:text-red-400 dark:hover:bg-stone-800"
-                        >
-                          ✕
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="mt-3 grid grid-cols-2 gap-3 sm:max-w-xs">
-                      <InputField
-                        id={`sets-${item.exerciseId}`}
-                        label="Sets"
-                        type="number"
-                        min="1"
-                        max="99"
-                        value={item.sets}
-                        onChange={(event) =>
-                          updateRoutineExercise(item.exerciseId, 'sets', event.target.value)
-                        }
-                        error={rowErrors?.sets}
-                      />
-                      <InputField
-                        id={`reps-${item.exerciseId}`}
-                        label="Reps"
-                        type="number"
-                        min="1"
-                        max="99"
-                        value={item.reps}
-                        onChange={(event) =>
-                          updateRoutineExercise(item.exerciseId, 'reps', event.target.value)
-                        }
-                        error={rowErrors?.reps}
-                      />
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd}
+            >
+              <SortableContext
+                items={form.exercises.map((item) => item.exerciseId)}
+                strategy={verticalListSortingStrategy}
+              >
+                <ul className="mt-5 space-y-3">
+                  {form.exercises.map((item, index) => (
+                    <SortableRoutineExercise
+                      key={item.exerciseId}
+                      item={item}
+                      index={index}
+                      total={form.exercises.length}
+                      exercise={exercises.find(
+                        (entry) => entry.id === item.exerciseId
+                      )}
+                      rowErrors={errors.rows?.[item.exerciseId]}
+                      onMove={moveExercise}
+                      onRemove={removeExercise}
+                      onChange={updateRoutineExercise}
+                    />
+                  ))}
+                </ul>
+              </SortableContext>
+            </DndContext>
           )}
         </section>
 
