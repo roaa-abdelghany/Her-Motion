@@ -1,10 +1,16 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Button from '../components/Button.jsx';
+import ErrorBox from '../components/ErrorBox.jsx';
 import InputField from '../components/InputField.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import SelectField from '../components/SelectField.jsx';
+import Skeleton from '../components/Skeleton.jsx';
+import Spinner from '../components/Spinner.jsx';
 import { initialSettings } from '../data/settings.js';
+import { useAuth } from '../hooks/useAuth.js';
+import { useData } from '../hooks/useData.js';
+import { useToast } from '../hooks/useToast.js';
 import { isValidEmail } from '../utils/validation.js';
 
 const GOAL_OPTIONS = [
@@ -85,15 +91,59 @@ function mergeWithDefaults(storedSettings) {
   };
 }
 
-function Settings({ settings, session, theme, onSaveSettings, onThemeChange, onLogout }) {
+function Settings() {
+  const { settings, loading, error, reload } = useData();
+
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-8 md:px-8 md:py-12">
+        <PageHeader
+          eyebrow="Make this space yours"
+          title="A little more about you."
+          description="Your goals, your preferences, your pace. Keep everything feeling like a good fit."
+        />
+        <div role="status" aria-busy="true" className="mt-8 space-y-6">
+          <span className="sr-only">Loading your settings…</span>
+          <Skeleton className="h-56 w-full" />
+          <div className="grid gap-6 md:grid-cols-2">
+            <Skeleton className="h-64 w-full" />
+            <Skeleton className="h-64 w-full" />
+          </div>
+          <Skeleton className="h-48 w-full" />
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-8 md:px-8 md:py-12">
+        <PageHeader
+          eyebrow="Make this space yours"
+          title="A little more about you."
+          description="Your goals, your preferences, your pace. Keep everything feeling like a good fit."
+        />
+        <div className="mt-8">
+          <ErrorBox message={error} onRetry={reload} />
+        </div>
+      </div>
+    );
+  }
+
+  return <SettingsForm settings={settings} />;
+}
+
+function SettingsForm({ settings }) {
+  const { saveSettings, theme, setTheme } = useData();
+  const { session, logout, updateSession } = useAuth();
+  const { showToast } = useToast();
   const [form, setForm] = useState(() => mergeWithDefaults(settings));
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   function updateField(field, value) {
     setForm((currentForm) => ({ ...currentForm, [field]: value }));
     setErrors((currentErrors) => ({ ...currentErrors, [field]: undefined }));
-    setStatus('');
   }
 
   function toggleGoal(goal) {
@@ -103,7 +153,6 @@ function Settings({ settings, session, theme, onSaveSettings, onThemeChange, onL
         ? currentForm.goals.filter((item) => item !== goal)
         : [...currentForm.goals, goal],
     }));
-    setStatus('');
   }
 
   function toggleEquipment(item) {
@@ -113,7 +162,6 @@ function Settings({ settings, session, theme, onSaveSettings, onThemeChange, onL
         ? currentForm.equipment.filter((entry) => entry !== item)
         : [...currentForm.equipment, item],
     }));
-    setStatus('');
   }
 
   function toggleNotification(key) {
@@ -124,10 +172,17 @@ function Settings({ settings, session, theme, onSaveSettings, onThemeChange, onL
         [key]: !currentForm.notifications[key],
       },
     }));
-    setStatus('');
   }
 
-  function handleSubmit(event) {
+  function scrollToSection(id) {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById(id)?.scrollIntoView({
+      behavior: reduceMotion ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  }
+
+  async function handleSubmit(event) {
     event.preventDefault();
     const nextErrors = {};
 
@@ -140,7 +195,6 @@ function Settings({ settings, session, theme, onSaveSettings, onThemeChange, onL
 
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
-      setStatus('');
       return;
     }
 
@@ -153,20 +207,43 @@ function Settings({ settings, session, theme, onSaveSettings, onThemeChange, onL
       weeklyGoal: Number(form.weeklyGoal) || initialSettings.weeklyGoal,
     };
 
-    onSaveSettings(savedSettings);
-    setForm(savedSettings);
-    setStatus('Your changes have been saved on this device.');
+    setIsSubmitting(true);
+    try {
+      const saved = await saveSettings(savedSettings);
+      setForm(mergeWithDefaults(saved));
+      updateSession({
+        name: `${saved.firstName} ${saved.lastName}`.trim(),
+        email: saved.email,
+      });
+      showToast('Your settings have been saved.', 'success');
+    } catch (saveError) {
+      showToast(
+        saveError.message || 'Could not save your settings. Please try again.',
+        'error'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   function handleCancel() {
     setForm(mergeWithDefaults(settings));
     setErrors({});
-    setStatus('Changes discarded. Showing your saved settings.');
+    showToast('Changes discarded.', 'info');
   }
 
   const fullName = `${form.firstName} ${form.lastName}`.trim() || 'Your profile';
   const initials =
     `${form.firstName.charAt(0)}${form.lastName.charAt(0)}`.trim().toUpperCase() || 'HM';
+
+  const saveLabel = isSubmitting ? (
+    <>
+      <Spinner label="" className="h-4 w-4" />
+      Saving…
+    </>
+  ) : (
+    '✓ Save changes'
+  );
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 md:px-8 md:py-12">
@@ -175,8 +252,8 @@ function Settings({ settings, session, theme, onSaveSettings, onThemeChange, onL
         title="A little more about you."
         description="Your goals, your preferences, your pace. Keep everything feeling like a good fit."
       >
-        <Button type="submit" form="settings-form">
-          ✓ Save changes
+        <Button type="submit" form="settings-form" disabled={isSubmitting}>
+          {saveLabel}
         </Button>
       </PageHeader>
 
@@ -197,11 +274,7 @@ function Settings({ settings, session, theme, onSaveSettings, onThemeChange, onL
               <li key={section.id}>
                 <button
                   type="button"
-                  onClick={() =>
-                    document
-                      .getElementById(section.id)
-                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                  }
+                  onClick={() => scrollToSection(section.id)}
                   className={[
                     'flex min-h-11 w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-deep-rose',
                     index === 0
@@ -495,7 +568,7 @@ function Settings({ settings, session, theme, onSaveSettings, onThemeChange, onL
               <ToggleSwitch
                 checked={theme === 'dark'}
                 labelledBy="dark-mode-title"
-                onChange={() => onThemeChange(theme === 'dark' ? 'light' : 'dark')}
+                onChange={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
               />
             </div>
           </section>
@@ -516,7 +589,7 @@ function Settings({ settings, session, theme, onSaveSettings, onThemeChange, onL
                   </p>
                 </div>
                 {session ? (
-                  <Button variant="secondary" onClick={onLogout}>
+                  <Button variant="secondary" onClick={logout}>
                     Log out
                   </Button>
                 ) : (
@@ -530,12 +603,12 @@ function Settings({ settings, session, theme, onSaveSettings, onThemeChange, onL
                 <div>
                   <h3 className="text-xs font-semibold app-heading">Password</h3>
                   <p className="mt-0.5 text-[11px] app-muted">
-                    Her Motion never stores your password. This demo checks it in the browser
-                    only.
+                    This demo sends your password to the local mock API to check it. It is
+                    never saved in your browser.
                   </p>
                 </div>
                 <span className="rounded-xl border border-stone-200 px-4 py-2 text-xs font-semibold app-muted dark:border-stone-600">
-                  🔒 Not stored
+                  🔒 Not in browser
                 </span>
               </div>
 
@@ -543,8 +616,8 @@ function Settings({ settings, session, theme, onSaveSettings, onThemeChange, onL
                 <div>
                   <h3 className="text-xs font-semibold app-heading">Your data belongs to you.</h3>
                   <p className="mt-0.5 text-[11px] app-muted">
-                    Routines, favorites, history, settings, theme, and session are saved in this
-                    browser&apos;s localStorage.
+                    Routines, history, and settings are saved by the local mock API. Your
+                    theme, favorites, and session stay in this browser&apos;s localStorage.
                   </p>
                 </div>
                 <Link
@@ -557,15 +630,6 @@ function Settings({ settings, session, theme, onSaveSettings, onThemeChange, onL
             </div>
           </section>
 
-          {status && (
-            <p
-              role="status"
-              className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"
-            >
-              {status}
-            </p>
-          )}
-
           <div className="flex flex-col justify-between gap-4 border-t border-stone-200 pt-6 dark:border-stone-700 sm:flex-row sm:items-center">
             <div>
               <h3 className="text-xs font-semibold app-heading">
@@ -576,10 +640,12 @@ function Settings({ settings, session, theme, onSaveSettings, onThemeChange, onL
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-3">
-              <Button variant="secondary" onClick={handleCancel}>
+              <Button variant="secondary" onClick={handleCancel} disabled={isSubmitting}>
                 Cancel
               </Button>
-              <Button type="submit">✓ Save changes</Button>
+              <Button type="submit" disabled={isSubmitting}>
+                {saveLabel}
+              </Button>
             </div>
           </div>
         </div>

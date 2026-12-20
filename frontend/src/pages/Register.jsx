@@ -1,11 +1,16 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import Button from '../components/Button.jsx';
 import InputField from '../components/InputField.jsx';
 import PageHeader from '../components/PageHeader.jsx';
+import Spinner from '../components/Spinner.jsx';
+import { useAuth } from '../hooks/useAuth.js';
+import { useToast } from '../hooks/useToast.js';
 import { isValidEmail } from '../utils/validation.js';
 
-function Register({ session, onLogin }) {
+function Register() {
+  const { session, register } = useAuth();
+  const { showToast } = useToast();
   const navigate = useNavigate();
   const [form, setForm] = useState({
     name: '',
@@ -14,27 +19,21 @@ function Register({ session, onLogin }) {
     confirmPassword: '',
   });
   const [errors, setErrors] = useState({});
+  const [formError, setFormError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // People who are already logged in go straight to the dashboard.
   if (session) {
-    return (
-      <div className="mx-auto max-w-md px-4 py-12 md:py-16">
-        <PageHeader
-          eyebrow="Your space to move"
-          title={`You're already with us, ${session.name || 'friend'}.`}
-          description="A session is already saved on this device. Visit your dashboard, or log out first to create another account."
-        >
-          <Button to="/dashboard">Go to dashboard</Button>
-        </PageHeader>
-      </div>
-    );
+    return <Navigate to="/dashboard" replace />;
   }
 
   function updateField(field, value) {
     setForm((currentForm) => ({ ...currentForm, [field]: value }));
     setErrors((currentErrors) => ({ ...currentErrors, [field]: undefined }));
+    setFormError('');
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     const nextErrors = {};
 
@@ -54,14 +53,32 @@ function Register({ session, onLogin }) {
     }
 
     setErrors(nextErrors);
+    setFormError('');
     if (Object.keys(nextErrors).length > 0) {
       return;
     }
 
-    // Only the display name and email are stored. Passwords are never persisted.
-    onLogin({ name: form.name.trim(), email: form.email.trim() }, true);
-    setForm({ name: '', email: '', password: '', confirmPassword: '' });
-    navigate('/dashboard');
+    setIsSubmitting(true);
+    try {
+      await register({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        password: form.password,
+      });
+      setForm({ name: '', email: '', password: '', confirmPassword: '' });
+      showToast('Your account is ready. Welcome to Her Motion!', 'success');
+      navigate('/dashboard', { replace: true });
+    } catch (error) {
+      const message = error.message || 'Could not create your account. Please try again.';
+      if (message.toLowerCase().includes('already exists')) {
+        setErrors({ email: message });
+      } else {
+        setFormError(message);
+      }
+      showToast(message, 'error');
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -110,7 +127,7 @@ function Register({ session, onLogin }) {
               placeholder="At least 8 characters"
               autoComplete="new-password"
               error={errors.password}
-              hint="Your password is checked in the browser and is never saved."
+              hint="This demo sends your password to the local mock API. It is never saved in your browser."
             />
 
             <InputField
@@ -124,8 +141,24 @@ function Register({ session, onLogin }) {
               error={errors.confirmPassword}
             />
 
-            <Button type="submit" className="w-full">
-              Create my account
+            {formError && (
+              <p
+                role="alert"
+                className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200"
+              >
+                {formError}
+              </p>
+            )}
+
+            <Button type="submit" className="w-full" disabled={isSubmitting}>
+              {isSubmitting ? (
+                <>
+                  <Spinner label="" className="h-4 w-4" />
+                  Creating account…
+                </>
+              ) : (
+                'Create my account'
+              )}
             </Button>
           </form>
 
