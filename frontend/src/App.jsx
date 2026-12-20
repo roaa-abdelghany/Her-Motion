@@ -7,7 +7,6 @@ import { DataProvider } from './context/DataContext.jsx';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import { ToastProvider } from './context/ToastContext.jsx';
 
-// Each page is loaded on demand so the first visit only downloads the needed code.
 const Home = lazy(() => import('./pages/Home.jsx'));
 const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
 const Exercises = lazy(() => import('./pages/Exercises.jsx'));

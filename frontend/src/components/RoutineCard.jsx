@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { formatDate } from '../utils/stats.js';
 
@@ -86,4 +87,4 @@ function RoutineCard({
   );
 }
 
-export default RoutineCard;
+export default memo(RoutineCard);

@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
 
 function ExerciseCard({ exercise, onQuickAdd }) {
@@ -43,4 +44,4 @@ function ExerciseCard({ exercise, onQuickAdd }) {
   );
 }
 
-export default ExerciseCard;
+export default memo(ExerciseCard);
