@@ -2,14 +2,29 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Button from '../components/Button.jsx';
 import EmptyState from '../components/EmptyState.jsx';
+import ErrorBox from '../components/ErrorBox.jsx';
 import InputField from '../components/InputField.jsx';
 import PageHeader from '../components/PageHeader.jsx';
+import Skeleton from '../components/Skeleton.jsx';
+import Spinner from '../components/Spinner.jsx';
+import { useData } from '../hooks/useData.js';
+import { useToast } from '../hooks/useToast.js';
 import { exportHistoryCsv, exportHistoryJson } from '../utils/export.js';
 import { formatDate, formatTimer, toDateKey } from '../utils/stats.js';
 
-function WorkoutLog({ routines, exercises, history, onSaveWorkout }) {
+function WorkoutLog() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const {
+    routines,
+    exercises,
+    history,
+    loading,
+    error: loadError,
+    reload,
+    saveWorkout,
+  } = useData();
+  const { showToast } = useToast();
   const routine = routines.find((item) => item.id === id);
 
   const [completedSets, setCompletedSets] = useState({});
@@ -17,6 +32,7 @@ function WorkoutLog({ routines, exercises, history, onSaveWorkout }) {
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
   const [error, setError] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     if (!isRunning) {
@@ -37,6 +53,36 @@ function WorkoutLog({ routines, exercises, history, onSaveWorkout }) {
       setIsRunning(false);
     }
   }, [isRunning, secondsLeft]);
+
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-5xl px-4 py-8 md:px-8 md:py-12">
+        <PageHeader eyebrow="Workout log" title="Loading your workout…" />
+        <div role="status" aria-busy="true" className="mt-8 grid gap-6 lg:grid-cols-3">
+          <span className="sr-only">Loading workout details…</span>
+          <div className="space-y-6 lg:col-span-2">
+            <Skeleton className="h-72 w-full" />
+            <Skeleton className="h-56 w-full" />
+          </div>
+          <div className="space-y-6">
+            <Skeleton className="h-56 w-full" />
+            <Skeleton className="h-44 w-full" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="mx-auto max-w-5xl px-4 py-8 md:px-8 md:py-12">
+        <PageHeader eyebrow="Workout log" title="Workout log" />
+        <div className="mt-8">
+          <ErrorBox message={loadError} onRetry={reload} />
+        </div>
+      </div>
+    );
+  }
 
   if (!routine) {
     return (
@@ -88,7 +134,7 @@ function WorkoutLog({ routines, exercises, history, onSaveWorkout }) {
     setSecondsLeft(0);
   }
 
-  function handleSaveWorkout() {
+  async function handleSaveWorkout() {
     if (completedCount === 0) {
       setError('Complete at least one set before saving this workout.');
       return;
@@ -108,8 +154,19 @@ function WorkoutLog({ routines, exercises, history, onSaveWorkout }) {
       muscleGroups,
     };
 
-    onSaveWorkout(entry);
-    navigate('/dashboard');
+    setIsSaving(true);
+    try {
+      await saveWorkout(entry);
+      showToast('Workout saved to your history.', 'success');
+      navigate('/dashboard');
+    } catch (saveError) {
+      showToast(
+        saveError.message || 'Could not save this workout. Please try again.',
+        'error'
+      );
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -202,7 +259,16 @@ function WorkoutLog({ routines, exercises, history, onSaveWorkout }) {
               <p className="text-xs app-muted">
                 Saving adds this session to your history and dashboard.
               </p>
-              <Button onClick={handleSaveWorkout}>Save to history</Button>
+              <Button onClick={handleSaveWorkout} disabled={isSaving}>
+                {isSaving ? (
+                  <>
+                    <Spinner label="" className="h-4 w-4" />
+                    Saving…
+                  </>
+                ) : (
+                  'Save to history'
+                )}
+              </Button>
             </div>
           </section>
 

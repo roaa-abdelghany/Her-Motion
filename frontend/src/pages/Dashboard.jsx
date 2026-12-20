@@ -13,8 +13,12 @@ import {
 } from 'recharts';
 import Button from '../components/Button.jsx';
 import ChartCard from '../components/ChartCard.jsx';
+import ErrorBox from '../components/ErrorBox.jsx';
 import PageHeader from '../components/PageHeader.jsx';
+import Skeleton from '../components/Skeleton.jsx';
 import StatCard from '../components/StatCard.jsx';
+import { useAuth } from '../hooks/useAuth.js';
+import { useData } from '../hooks/useData.js';
 import {
   formatDate,
   getActiveStreak,
@@ -29,7 +33,9 @@ import {
 
 const CHART_COLORS = ['#B85C78', '#D98298', '#93405B', '#E8EBE0', '#FFF3E6', '#F8DDE3'];
 
-function Dashboard({ history, settings, session }) {
+function Dashboard() {
+  const { history, settings, loading, error, reload } = useData();
+  const { session } = useAuth();
   const weeklyData = getWeekData(history);
   const muscleGroupData = getMuscleGroupData(history);
   const latestWorkout = getLatestWorkout(history);
@@ -59,6 +65,29 @@ function Dashboard({ history, settings, session }) {
         <Button to="/routines">+ Plan a workout</Button>
       </PageHeader>
 
+      {loading ? (
+        <div role="status" aria-busy="true" className="mt-8 space-y-8">
+          <span className="sr-only">Loading your dashboard…</span>
+          <Skeleton className="h-44 w-full" />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[0, 1, 2, 3].map((item) => (
+              <Skeleton key={item} className="h-28 w-full" />
+            ))}
+          </div>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <Skeleton className="h-80 w-full" />
+            <Skeleton className="h-80 w-full" />
+          </div>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <Skeleton className="h-48 w-full" />
+            <Skeleton className="h-48 w-full" />
+          </div>
+        </div>
+      ) : error ? (
+        <div className="mt-8">
+          <ErrorBox message={error} onRetry={reload} />
+        </div>
+      ) : (
       <div className="mt-8 space-y-8">
         {latestWorkout ? (
           <section
@@ -356,6 +385,7 @@ function Dashboard({ history, settings, session }) {
           </section>
         </div>
       </div>
+      )}
     </div>
   );
 }
