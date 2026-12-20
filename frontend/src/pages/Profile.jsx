@@ -1,7 +1,37 @@
 import Button from '../components/Button.jsx';
+import ErrorBox from '../components/ErrorBox.jsx';
 import PageHeader from '../components/PageHeader.jsx';
+import Skeleton from '../components/Skeleton.jsx';
+import { useAuth } from '../hooks/useAuth.js';
+import { useData } from '../hooks/useData.js';
 
-function Profile({ settings, onLogout }) {
+function Profile() {
+  const { settings, loading, error, reload } = useData();
+  const { logout } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-8 md:px-8 md:py-12">
+        <PageHeader eyebrow="Your space" title="Your profile" />
+        <div role="status" aria-busy="true" className="mt-8">
+          <span className="sr-only">Loading your profile…</span>
+          <Skeleton className="h-64 w-full" />
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-8 md:px-8 md:py-12">
+        <PageHeader eyebrow="Your space" title="Your profile" />
+        <div className="mt-8">
+          <ErrorBox message={error} onRetry={reload} />
+        </div>
+      </div>
+    );
+  }
+
   const fullName = `${settings.firstName} ${settings.lastName}`.trim();
   const details = [
     ['Email', settings.email],
@@ -30,7 +60,7 @@ function Profile({ settings, onLogout }) {
         </dl>
       </section>
 
-      <Button variant="secondary" onClick={onLogout} className="mt-6">
+      <Button variant="secondary" onClick={logout} className="mt-6">
         Log out
       </Button>
     </div>
