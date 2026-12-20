@@ -1,8 +1,12 @@
 import { Link } from 'react-router-dom';
 import Button from '../components/Button.jsx';
+import ErrorBox from '../components/ErrorBox.jsx';
 import ExerciseCard from '../components/ExerciseCard.jsx';
+import Skeleton from '../components/Skeleton.jsx';
+import { useData } from '../hooks/useData.js';
 
-function Home({ exercises, routines }) {
+function Home() {
+  const { exercises, routines, loading, error, reload } = useData();
   const featuredRoutine =
     routines.find((routine) => routine.id === 'gentle-full-body') || routines[0] || null;
 
@@ -201,6 +205,20 @@ function Home({ exercises, routines }) {
           </Button>
         </div>
 
+        {loading ? (
+          <div role="status" aria-busy="true" className="mt-8">
+            <span className="sr-only">Loading routines and exercises…</span>
+            <div className="grid-3-col">
+              {[0, 1, 2].map((item) => (
+                <Skeleton key={item} className="h-72 w-full" />
+              ))}
+            </div>
+          </div>
+        ) : error ? (
+          <div className="mt-8">
+            <ErrorBox message={error} onRetry={reload} />
+          </div>
+        ) : (
         <div className="mt-8 grid-3-col">
           <article
             aria-labelledby="gentle-title"
@@ -250,6 +268,7 @@ function Home({ exercises, routines }) {
             <ExerciseCard key={exercise.id} exercise={exercise} />
           ))}
         </div>
+        )}
       </section>
 
       <section id="how" aria-labelledby="how-title" className="bg-peach dark:bg-stone-800">

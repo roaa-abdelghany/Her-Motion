@@ -3,14 +3,52 @@ import { Link, useParams } from 'react-router-dom';
 import AddToRoutineModal from '../components/AddToRoutineModal.jsx';
 import Button from '../components/Button.jsx';
 import EmptyState from '../components/EmptyState.jsx';
+import ErrorBox from '../components/ErrorBox.jsx';
 import ExerciseCard from '../components/ExerciseCard.jsx';
 import PageHeader from '../components/PageHeader.jsx';
+import Skeleton from '../components/Skeleton.jsx';
+import { useData } from '../hooks/useData.js';
+import { useToast } from '../hooks/useToast.js';
 
-function ExerciseDetails({ exercises, routines, onAddExerciseToRoutine }) {
+function ExerciseDetails() {
   const { id } = useParams();
-  const exercise = exercises.find((item) => item.id === id);
+  const { exercises, routines, loading, error, reload, addExerciseToRoutine } = useData();
+  const { showToast } = useToast();
   const [selectedExercise, setSelectedExercise] = useState(null);
-  const [status, setStatus] = useState('');
+
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-8 md:px-8 md:py-12">
+        <PageHeader eyebrow="Exercise library" title="Loading exercise…" />
+        <div role="status" aria-busy="true" className="mt-8">
+          <span className="sr-only">Loading exercise details…</span>
+          <div className="grid gap-6 lg:grid-cols-3">
+            <div className="space-y-6 lg:col-span-2">
+              <Skeleton className="h-80 w-full" />
+              <Skeleton className="h-56 w-full" />
+            </div>
+            <div className="space-y-6">
+              <Skeleton className="h-52 w-full" />
+              <Skeleton className="h-36 w-full" />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-8 md:px-8 md:py-12">
+        <PageHeader eyebrow="Exercise library" title="Exercise details" />
+        <div className="mt-8">
+          <ErrorBox message={error} onRetry={reload} />
+        </div>
+      </div>
+    );
+  }
+
+  const exercise = exercises.find((item) => item.id === id);
 
   if (!exercise) {
     return (
@@ -38,12 +76,18 @@ function ExerciseDetails({ exercises, routines, onAddExerciseToRoutine }) {
   );
   const relatedExercises = [...relatedByMuscleGroup, ...relatedFallback].slice(0, 3);
 
-  function handleAddExercise(routineId, exerciseId, sets, reps) {
-    onAddExerciseToRoutine(routineId, exerciseId, sets, reps);
-    const routine = routines.find((item) => item.id === routineId);
-    const addedExercise = exercises.find((item) => item.id === exerciseId);
-    setStatus(`${addedExercise?.name || 'Exercise'} was added to ${routine?.name || 'your routine'}.`);
-    setSelectedExercise(null);
+  async function handleAddExercise(routineId, exerciseId, sets, reps) {
+    try {
+      const routine = await addExerciseToRoutine(routineId, exerciseId, sets, reps);
+      const addedExercise = exercises.find((item) => item.id === exerciseId);
+      showToast(
+        `${addedExercise?.name || 'Exercise'} was added to ${routine?.name || 'your routine'}.`,
+        'success'
+      );
+      setSelectedExercise(null);
+    } catch (addError) {
+      showToast(addError.message || 'Could not add the exercise. Please try again.', 'error');
+    }
   }
 
   return (
@@ -64,15 +108,6 @@ function ExerciseDetails({ exercises, routines, onAddExerciseToRoutine }) {
           <Button onClick={() => setSelectedExercise(exercise)}>+ Add to routine</Button>
         </PageHeader>
       </div>
-
-      {status && (
-        <p
-          role="status"
-          className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"
-        >
-          {status}
-        </p>
-      )}
 
       <div className="mt-8 grid gap-6 lg:grid-cols-3">
         <div className="space-y-8 lg:col-span-2">
