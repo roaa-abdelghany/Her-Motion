@@ -1,32 +1,30 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import Button from '../components/Button.jsx';
 import InputField from '../components/InputField.jsx';
 import PageHeader from '../components/PageHeader.jsx';
+import Spinner from '../components/Spinner.jsx';
+import { useAuth } from '../hooks/useAuth.js';
+import { useToast } from '../hooks/useToast.js';
 import { isValidEmail } from '../utils/validation.js';
 
-function Login({ session, onLogin }) {
+function Login() {
+  const { session, login } = useAuth();
+  const { showToast } = useToast();
   const navigate = useNavigate();
-  const [email, setEmail] = useState(session?.email || '');
+  const location = useLocation();
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState('');
+  const [formError, setFormError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // People who are already logged in do not need the login page.
   if (session) {
-    return (
-      <div className="mx-auto max-w-md px-4 py-12 md:py-16">
-        <PageHeader
-          eyebrow="Your space to move"
-          title={`You're already logged in, ${session.name || 'friend'}.`}
-          description="Your session is saved on this device. Head to your dashboard or log out to use another account."
-        >
-          <Button to="/dashboard">Go to dashboard</Button>
-        </PageHeader>
-      </div>
-    );
+    return <Navigate to="/dashboard" replace />;
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     const nextErrors = {};
 
@@ -42,22 +40,30 @@ function Login({ session, onLogin }) {
     }
 
     setErrors(nextErrors);
+    setFormError('');
     if (Object.keys(nextErrors).length > 0) {
       return;
     }
 
-    const namePart = email.trim().split('@')[0].replace(/[._-]+/g, ' ');
-    const displayName = namePart
-      .split(' ')
-      .filter(Boolean)
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(' ');
+    setIsSubmitting(true);
+    try {
+      await login(email.trim(), password);
+      showToast('Welcome back!', 'success');
 
-    // Only the display name and email are stored. The password never leaves this form.
-    onLogin({ name: displayName || 'Friend', email: email.trim() });
-    setStatus('Welcome back. Taking you to your dashboard…');
-    setPassword('');
-    navigate('/dashboard');
+      // Go back to the protected page the visitor wanted first.
+      const from = location.state?.from;
+      const redirectTo =
+        typeof from === 'string' && from.startsWith('/') && !from.startsWith('//')
+          ? from
+          : '/dashboard';
+      navigate(redirectTo, { replace: true });
+    } catch (error) {
+      const message = error.message || 'Could not log in. Please try again.';
+      setFormError(message);
+      showToast(message, 'error');
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -80,7 +86,11 @@ function Login({ session, onLogin }) {
               label="Email"
               type="email"
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                setErrors((current) => ({ ...current, email: undefined }));
+                setFormError('');
+              }}
               placeholder="you@example.com"
               autoComplete="email"
               error={errors.email}
@@ -91,18 +101,22 @@ function Login({ session, onLogin }) {
               label="Password"
               type="password"
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                setErrors((current) => ({ ...current, password: undefined }));
+                setFormError('');
+              }}
               placeholder="Enter your password"
               autoComplete="current-password"
               error={errors.password}
-              hint="Your password is checked in the browser and is never saved."
+              hint="This demo sends your password to the local mock API only. It is never saved in your browser."
             />
 
             <div className="text-right">
               <button
                 type="button"
                 onClick={() =>
-                  setStatus('This is a demo account space, so password resets are not available.')
+                  showToast('Password resets are not available in this demo.', 'info')
                 }
                 className="min-h-11 rounded-lg px-2 text-xs font-semibold text-deep-rose hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-deep-rose dark:text-blush"
               >
@@ -110,14 +124,24 @@ function Login({ session, onLogin }) {
               </button>
             </div>
 
-            {status && (
-              <p role="status" className="text-xs app-muted">
-                {status}
+            {formError && (
+              <p
+                role="alert"
+                className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200"
+              >
+                {formError}
               </p>
             )}
 
-            <Button type="submit" className="w-full">
-              Log in
+            <Button type="submit" className="w-full" disabled={isSubmitting}>
+              {isSubmitting ? (
+                <>
+                  <Spinner label="" className="h-4 w-4" />
+                  Logging in…
+                </>
+              ) : (
+                'Log in'
+              )}
             </Button>
           </form>
 

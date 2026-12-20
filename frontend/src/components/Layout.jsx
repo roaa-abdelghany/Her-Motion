@@ -3,7 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from './Navbar.jsx';
 import Footer from './Footer.jsx';
 
-function Layout({ session, onLogout }) {
+function Layout() {
   const { pathname } = useLocation();
 
   useEffect(() => {
@@ -19,7 +19,7 @@ function Layout({ session, onLogout }) {
         Skip to content
       </a>
 
-      <Navbar session={session} onLogout={onLogout} />
+      <Navbar />
 
       <main id="main-content" className="flex-1">
         <Outlet />
