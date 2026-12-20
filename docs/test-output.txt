@@ -1,0 +1,17 @@
+HER MOTION — TEST EVIDENCE
+
+Date: [fill after running]
+OS: [fill]
+Node: [paste node -v]
+npm: [paste npm -v]
+
+Command: cd frontend && npm test
+Exit code: [fill]
+Paste the complete real terminal output below.
+
+Command: cd frontend && npm run build
+Exit code: [fill]
+Paste the real build output below.
+
+GitHub Actions run URL: [paste after workflow runs on GitHub]
+Result: [success/failure]

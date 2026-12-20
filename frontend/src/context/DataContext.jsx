@@ -2,6 +2,7 @@ import { createContext, useEffect, useState } from 'react';
 import { initialFavoriteRoutineIds } from '../data/routines.js';
 import { initialSettings } from '../data/settings.js';
 import { useLocalStorage } from '../hooks/useLocalStorage.js';
+import { useToast } from '../hooks/useToast.js';
 import {
   createHistoryEntry,
   createRoutine,
@@ -17,6 +18,7 @@ import {
 export const DataContext = createContext(null);
 
 export function DataProvider({ children }) {
+  const { showToast } = useToast();
   const [exercises, setExercises] = useState([]);
   const [routines, setRoutines] = useState([]);
   const [history, setHistory] = useState([]);
@@ -25,7 +27,6 @@ export function DataProvider({ children }) {
     'her-motion-favorite-routines',
     initialFavoriteRoutineIds
   );
-  const [theme, setTheme] = useLocalStorage('her-motion-theme', 'light');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -56,30 +57,59 @@ export function DataProvider({ children }) {
     loadData();
   }, []);
 
-  // Dark mode is a class on the <html> element.
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark');
-  }, [theme]);
-
+  // Optimistic save: show the new or edited routine right away, then call the API.
+  // If the API fails, put the previous list back and show an error toast.
   async function saveRoutine(routine) {
     const exists = routines.some((item) => item.id === routine.id);
-    const saved = exists
-      ? await updateRoutine(routine.id, routine)
-      : await createRoutine(routine);
+    const previousRoutines = routines;
 
     setRoutines((current) =>
       exists
-        ? current.map((item) => (item.id === saved.id ? saved : item))
-        : [...current, saved]
+        ? current.map((item) => (item.id === routine.id ? routine : item))
+        : [...current, routine]
     );
 
-    return saved;
+    try {
+      const saved = exists
+        ? await updateRoutine(routine.id, routine)
+        : await createRoutine(routine);
+
+      setRoutines((current) =>
+        current.map((item) =>
+          item.id === saved.id || item.id === routine.id ? saved : item
+        )
+      );
+
+      return saved;
+    } catch (saveError) {
+      setRoutines(previousRoutines);
+      showToast(
+        saveError.message || 'Could not save the routine. Please try again.',
+        'error'
+      );
+      throw saveError;
+    }
   }
 
+  // Optimistic delete: remove the routine from the screen first, restore it on failure.
   async function removeRoutine(routineId) {
-    await deleteRoutine(routineId);
+    const previousRoutines = routines;
+    const previousFavorites = favoriteRoutineIds;
+
     setRoutines((current) => current.filter((item) => item.id !== routineId));
     setFavoriteRoutineIds((current) => current.filter((id) => id !== routineId));
+
+    try {
+      await deleteRoutine(routineId);
+    } catch (deleteError) {
+      setRoutines(previousRoutines);
+      setFavoriteRoutineIds(previousFavorites);
+      showToast(
+        deleteError.message || 'Could not delete the routine. Please try again.',
+        'error'
+      );
+      throw deleteError;
+    }
   }
 
   function toggleFavorite(routineId) {
@@ -134,8 +164,6 @@ export function DataProvider({ children }) {
         history,
         settings,
         favoriteRoutineIds,
-        theme,
-        setTheme,
         loading,
         error,
         reload: loadData,
