@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.js';
 import { useFocusTrap } from '../hooks/useFocusTrap.js';
+import { useTheme } from '../hooks/useTheme.js';
 
 const navLinks = [
   { to: '/dashboard', label: 'Dashboard' },
@@ -75,8 +76,9 @@ function SessionArea({ session, onLogout, onNavigate }) {
   );
 }
 
-function Navbar() {
+function Navbar({ onOpenQuickSearch }) {
   const { session, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const closeButtonRef = useRef(null);
   const drawerRef = useRef(null);
@@ -122,10 +124,35 @@ function Navbar() {
           ))}
         </ul>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <div className="hidden lg:block">
             <SessionArea session={session} onLogout={logout} />
           </div>
+
+          <button
+            type="button"
+            onClick={onOpenQuickSearch}
+            aria-label="Open quick search (Ctrl+K)"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-stone-200 bg-white px-3 text-xs font-semibold text-stone-700 transition hover:bg-soft-gray focus:outline-none focus-visible:ring-2 focus-visible:ring-deep-rose dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100 dark:hover:bg-stone-700"
+          >
+            <span aria-hidden="true" className="text-base">
+              ⌕
+            </span>
+            <span className="hidden sm:inline">Search</span>
+            <kbd className="hidden rounded border border-stone-200 bg-cream px-1.5 py-0.5 text-[10px] font-medium app-muted dark:border-stone-600 dark:bg-stone-900 md:inline">
+              Ctrl K
+            </kbd>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-pressed={theme === 'dark'}
+            className="flex h-11 w-11 items-center justify-center rounded-lg border border-stone-200 bg-white text-base text-stone-700 transition hover:bg-soft-gray focus:outline-none focus-visible:ring-2 focus-visible:ring-deep-rose dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100 dark:hover:bg-stone-700"
+          >
+            <span aria-hidden="true">{theme === 'dark' ? '☀' : '☾'}</span>
+          </button>
 
           <button
             ref={openButtonRef}
