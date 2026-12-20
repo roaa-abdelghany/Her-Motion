@@ -3,12 +3,14 @@ import Button from './Button.jsx';
 import InputField from './InputField.jsx';
 import Modal from './Modal.jsx';
 import SelectField from './SelectField.jsx';
+import Spinner from './Spinner.jsx';
 
 function AddToRoutineModal({ exercise, routines, onClose, onSubmit }) {
   const [routineId, setRoutineId] = useState('');
   const [sets, setSets] = useState(3);
   const [reps, setReps] = useState(12);
   const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (!exercise) {
@@ -19,6 +21,7 @@ function AddToRoutineModal({ exercise, routines, onClose, onSubmit }) {
     setSets(exercise.sets ?? 3);
     setReps(exercise.reps ?? 12);
     setErrors({});
+    setIsSubmitting(false);
   }, [exercise, routines]);
 
   const open = Boolean(exercise);
@@ -27,7 +30,13 @@ function AddToRoutineModal({ exercise, routines, onClose, onSubmit }) {
     label: routine.name,
   }));
 
-  function handleSubmit(event) {
+  function handleClose() {
+    if (!isSubmitting) {
+      onClose();
+    }
+  }
+
+  async function handleSubmit(event) {
     event.preventDefault();
     const nextErrors = {};
     const setsNumber = Number(sets);
@@ -48,13 +57,18 @@ function AddToRoutineModal({ exercise, routines, onClose, onSubmit }) {
       return;
     }
 
-    onSubmit(routineId, exercise.id, setsNumber, repsNumber);
+    setIsSubmitting(true);
+    try {
+      await onSubmit(routineId, exercise.id, setsNumber, repsNumber);
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
     <Modal
       open={open}
-      onClose={onClose}
+      onClose={handleClose}
       title={exercise ? `Add ${exercise.name} to a routine` : 'Add to a routine'}
     >
       {routines.length === 0 ? (
@@ -74,7 +88,7 @@ function AddToRoutineModal({ exercise, routines, onClose, onSubmit }) {
           </div>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <SelectField
             id="add-routine"
             label="Choose a routine"
@@ -112,10 +126,19 @@ function AddToRoutineModal({ exercise, routines, onClose, onSubmit }) {
           </p>
 
           <div className="flex flex-wrap justify-end gap-3 pt-2">
-            <Button variant="secondary" onClick={onClose}>
+            <Button variant="secondary" onClick={handleClose} disabled={isSubmitting}>
               Cancel
             </Button>
-            <Button type="submit">Add to routine</Button>
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? (
+                <>
+                  <Spinner label="" className="h-4 w-4" />
+                  Adding…
+                </>
+              ) : (
+                'Add to routine'
+              )}
+            </Button>
           </div>
         </form>
       )}

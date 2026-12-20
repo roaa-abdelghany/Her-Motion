@@ -2,33 +2,50 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Button from '../components/Button.jsx';
 import EmptyState from '../components/EmptyState.jsx';
+import ErrorBox from '../components/ErrorBox.jsx';
 import InputField from '../components/InputField.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import SelectField from '../components/SelectField.jsx';
+import Skeleton from '../components/Skeleton.jsx';
+import Spinner from '../components/Spinner.jsx';
 import { routineCategories } from '../data/routines.js';
+import { useData } from '../hooks/useData.js';
+import { useToast } from '../hooks/useToast.js';
 import { isWholeNumber } from '../utils/validation.js';
 
-function RoutineForm({ routines, exercises, onSaveRoutine }) {
+function RoutineForm() {
   const { id } = useParams();
-  const navigate = useNavigate();
+  const { routines, exercises, loading, error, reload } = useData();
   const isEditing = Boolean(id);
+  const pageTitle = isEditing ? 'Edit routine' : 'Create a routine';
+
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-4xl px-4 py-8 md:px-8 md:py-12">
+        <PageHeader eyebrow="Routine builder" title={pageTitle} />
+        <div role="status" aria-busy="true" className="mt-8 space-y-8">
+          <span className="sr-only">Loading routine form…</span>
+          <Skeleton className="h-56 w-full" />
+          <Skeleton className="h-72 w-full" />
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="mx-auto max-w-4xl px-4 py-8 md:px-8 md:py-12">
+        <PageHeader eyebrow="Routine builder" title={pageTitle} />
+        <div className="mt-8">
+          <ErrorBox message={error} onRetry={reload} />
+        </div>
+      </div>
+    );
+  }
+
   const existingRoutine = isEditing
     ? routines.find((routine) => routine.id === id)
     : null;
-
-  const [form, setForm] = useState(() => ({
-    name: existingRoutine?.name || '',
-    category: existingRoutine?.category || 'Full body',
-    duration: existingRoutine?.duration || 30,
-    exercises: existingRoutine?.exercises
-      ? existingRoutine.exercises.map((item) => ({ ...item }))
-      : [],
-  }));
-  const [selectedExerciseId, setSelectedExerciseId] = useState(
-    exercises[0]?.id || ''
-  );
-  const [errors, setErrors] = useState({});
-  const [addError, setAddError] = useState('');
 
   if (isEditing && !existingRoutine) {
     return (
@@ -45,6 +62,37 @@ function RoutineForm({ routines, exercises, onSaveRoutine }) {
       </div>
     );
   }
+
+  // The fields start once the routine data has arrived, so edit forms are pre-filled.
+  return (
+    <RoutineFormFields
+      key={existingRoutine?.id || 'new'}
+      existingRoutine={existingRoutine}
+      exercises={exercises}
+    />
+  );
+}
+
+function RoutineFormFields({ existingRoutine, exercises }) {
+  const isEditing = Boolean(existingRoutine);
+  const navigate = useNavigate();
+  const { saveRoutine } = useData();
+  const { showToast } = useToast();
+
+  const [form, setForm] = useState(() => ({
+    name: existingRoutine?.name || '',
+    category: existingRoutine?.category || 'Full body',
+    duration: existingRoutine?.duration || 30,
+    exercises: existingRoutine?.exercises
+      ? existingRoutine.exercises.map((item) => ({ ...item }))
+      : [],
+  }));
+  const [selectedExerciseId, setSelectedExerciseId] = useState(
+    exercises[0]?.id || ''
+  );
+  const [errors, setErrors] = useState({});
+  const [addError, setAddError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   function updateField(field, value) {
     setForm((currentForm) => ({ ...currentForm, [field]: value }));
@@ -82,7 +130,10 @@ function RoutineForm({ routines, exercises, onSaveRoutine }) {
     }));
     setErrors((currentErrors) => ({
       ...currentErrors,
-      rows: { ...(currentErrors.rows || {}), [exerciseId]: undefined },
+      rows: {
+        ...(currentErrors.rows || {}),
+        [exerciseId]: { ...(currentErrors.rows?.[exerciseId] || {}), [field]: undefined },
+      },
     }));
   }
 
@@ -111,7 +162,7 @@ function RoutineForm({ routines, exercises, onSaveRoutine }) {
     }));
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     const nextErrors = {};
     const durationNumber = Number(form.duration);
@@ -131,8 +182,15 @@ function RoutineForm({ routines, exercises, onSaveRoutine }) {
 
     const rowErrors = {};
     form.exercises.forEach((item) => {
-      if (!isWholeNumber(item.sets, 1, 99) || !isWholeNumber(item.reps, 1, 99)) {
-        rowErrors[item.exerciseId] = 'Sets and reps must be whole numbers from 1 to 99.';
+      const row = {};
+      if (!isWholeNumber(item.sets, 1, 99)) {
+        row.sets = 'Enter a whole number from 1 to 99.';
+      }
+      if (!isWholeNumber(item.reps, 1, 99)) {
+        row.reps = 'Enter a whole number from 1 to 99.';
+      }
+      if (Object.keys(row).length > 0) {
+        rowErrors[item.exerciseId] = row;
       }
     });
 
@@ -159,8 +217,19 @@ function RoutineForm({ routines, exercises, onSaveRoutine }) {
       })),
     };
 
-    onSaveRoutine(savedRoutine);
-    navigate('/routines');
+    setIsSubmitting(true);
+    try {
+      await saveRoutine(savedRoutine);
+      showToast(isEditing ? 'Routine updated.' : 'Routine created.', 'success');
+      navigate('/routines');
+    } catch (saveError) {
+      showToast(
+        saveError.message || 'Could not save the routine. Please try again.',
+        'error'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   const exerciseOptions = exercises.map((exercise) => ({
@@ -175,7 +244,7 @@ function RoutineForm({ routines, exercises, onSaveRoutine }) {
         title={isEditing ? 'Edit routine' : 'Create a routine'}
         description={
           isEditing
-            ? 'Update the name, time, or exercise order. Your changes are saved on this device.'
+            ? 'Update the name, time, or exercise order. Your changes are saved when you choose Save changes.'
             : 'Give your routine a name, choose a focus, and add the exercises that feel right.'
         }
       >
@@ -269,7 +338,7 @@ function RoutineForm({ routines, exercises, onSaveRoutine }) {
                 const exercise = exercises.find(
                   (entry) => entry.id === item.exerciseId
                 );
-                const rowError = errors.rows?.[item.exerciseId];
+                const rowErrors = errors.rows?.[item.exerciseId];
 
                 return (
                   <li
@@ -327,6 +396,7 @@ function RoutineForm({ routines, exercises, onSaveRoutine }) {
                         onChange={(event) =>
                           updateRoutineExercise(item.exerciseId, 'sets', event.target.value)
                         }
+                        error={rowErrors?.sets}
                       />
                       <InputField
                         id={`reps-${item.exerciseId}`}
@@ -338,14 +408,9 @@ function RoutineForm({ routines, exercises, onSaveRoutine }) {
                         onChange={(event) =>
                           updateRoutineExercise(item.exerciseId, 'reps', event.target.value)
                         }
+                        error={rowErrors?.reps}
                       />
                     </div>
-
-                    {rowError && (
-                      <p role="alert" className="mt-2 text-xs text-red-700 dark:text-red-400">
-                        {rowError}
-                      </p>
-                    )}
                   </li>
                 );
               })}
@@ -357,8 +422,17 @@ function RoutineForm({ routines, exercises, onSaveRoutine }) {
           <Button to="/routines" variant="secondary">
             Cancel
           </Button>
-          <Button type="submit">
-            {isEditing ? 'Save changes' : 'Create routine'}
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? (
+              <>
+                <Spinner label="" className="h-4 w-4" />
+                Saving…
+              </>
+            ) : isEditing ? (
+              'Save changes'
+            ) : (
+              'Create routine'
+            )}
           </Button>
         </div>
       </form>

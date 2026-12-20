@@ -23,7 +23,7 @@ function Modal({ open, onClose, title, children, footer }) {
         type="button"
         aria-label="Close dialog"
         onClick={onClose}
-        className="absolute inset-0 h-full w-full bg-stone-900/50"
+        className="absolute inset-0 h-full w-full bg-stone-900/50 motion-safe:animate-fade-in"
       />
 
       <div
@@ -31,7 +31,7 @@ function Modal({ open, onClose, title, children, footer }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-xl dark:bg-stone-800"
+        className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-6 shadow-xl motion-safe:animate-modal-in dark:bg-stone-800"
       >
         <div className="flex items-start justify-between gap-4">
           <h2 id={titleId} className="font-heading text-xl font-medium app-heading">
