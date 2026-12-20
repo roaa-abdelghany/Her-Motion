@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Bar,
@@ -19,6 +20,7 @@ import Skeleton from '../components/Skeleton.jsx';
 import StatCard from '../components/StatCard.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 import { useData } from '../hooks/useData.js';
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import {
   formatDate,
   getActiveStreak,
@@ -36,14 +38,35 @@ const CHART_COLORS = ['#B85C78', '#D98298', '#93405B', '#E8EBE0', '#FFF3E6', '#F
 function Dashboard() {
   const { history, settings, loading, error, reload } = useData();
   const { session } = useAuth();
-  const weeklyData = getWeekData(history);
-  const muscleGroupData = getMuscleGroupData(history);
-  const latestWorkout = getLatestWorkout(history);
-  const totalWorkouts = history.length;
-  const activeStreak = getActiveStreak(history);
-  const totalCalories = getTotalCalories(history);
-  const weeklyMinutes = getWeeklyMinutes(history);
-  const weeklyWorkouts = getWeeklyWorkoutCount(history);
+  useDocumentTitle('Dashboard');
+
+  // Chart data and summary numbers are only recalculated when history changes.
+  const {
+    weeklyData,
+    muscleGroupData,
+    latestWorkout,
+    totalWorkouts,
+    activeStreak,
+    totalCalories,
+    weeklyMinutes,
+    weeklyWorkouts,
+    chartDescription,
+  } = useMemo(() => {
+    const weekData = getWeekData(history);
+    return {
+      weeklyData: weekData,
+      muscleGroupData: getMuscleGroupData(history),
+      latestWorkout: getLatestWorkout(history),
+      totalWorkouts: history.length,
+      activeStreak: getActiveStreak(history),
+      totalCalories: getTotalCalories(history),
+      weeklyMinutes: getWeeklyMinutes(history),
+      weeklyWorkouts: getWeeklyWorkoutCount(history),
+      chartDescription: weekData
+        .map((day) => `${day.day}: ${day.minutes} minutes`)
+        .join(', '),
+    };
+  }, [history]);
 
   const sessionsGoal = Math.max(1, Number(settings.workoutsPerWeek) || 4);
   const minutesGoal = Math.max(1, Number(settings.weeklyGoal) || 120);
@@ -51,9 +74,6 @@ function Dashboard() {
   const minutePercent = Math.min(100, Math.round((weeklyMinutes / minutesGoal) * 100));
 
   const firstName = session?.name?.trim()?.split(' ')[0] || 'there';
-  const chartDescription = weeklyData
-    .map((day) => `${day.day}: ${day.minutes} minutes`)
-    .join(', ');
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 md:px-8 md:py-12">

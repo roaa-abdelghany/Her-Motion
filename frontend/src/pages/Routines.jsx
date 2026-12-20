@@ -44,8 +44,6 @@ function Routines() {
   const [isDeleting, setIsDeleting] = useState(false);
   useDocumentTitle('My routines');
 
-  // Filters live in the URL, so the view survives a refresh and can be bookmarked.
-  // Missing or invalid values fall back to the defaults.
   const urlSearch = searchParams.get('q') || '';
   const rawCategory = searchParams.get('category');
   const category = categoryOptions.includes(rawCategory)
@@ -58,7 +56,6 @@ function Routines() {
     ? rawFilter
     : DEFAULT_FILTERS.filter;
 
-  // The input updates while typing; its debounced copy is what gets saved in the URL.
   const [search, setSearch] = useState(urlSearch);
   const debouncedSearch = useDebounce(search, 300);
 
@@ -79,14 +76,12 @@ function Routines() {
     setSearchParams(nextParams, options);
   }
 
-  // Keep the input in sync when the URL changes from Back/Forward or Clear filters.
   useEffect(() => {
     if (urlSearch !== debouncedSearch) {
       setSearch(urlSearch);
     }
   }, [urlSearch]);
 
-  // Write the debounced search text to the URL. replace: true keeps Back useful while typing.
   useEffect(() => {
     if (debouncedSearch !== search || debouncedSearch === urlSearch) {
       return;
@@ -101,7 +96,6 @@ function Routines() {
     setSearchParams(nextParams, { replace: true });
   }, [debouncedSearch, search, urlSearch, searchParams, setSearchParams]);
 
-  // The last-used date per routine is computed once per history change, not once per render.
   const lastUsedByRoutine = useMemo(() => {
     const lookup = {};
     routines.forEach((routine) => {
@@ -110,7 +104,6 @@ function Routines() {
     return lookup;
   }, [routines, history]);
 
-  // Filtering is memoized so toggling a modal or favorite does not refilter the whole list.
   const filteredRoutines = useMemo(() => {
     const searchText = urlSearch.trim().toLowerCase();
 
@@ -129,7 +122,6 @@ function Routines() {
     });
   }, [routines, urlSearch, category, filterMode, favoriteRoutineIds]);
 
-  // Sorting only re-runs when the filtered list, sort option, or last-used dates change.
   const sortedRoutines = useMemo(() => {
     const nextRoutines = [...filteredRoutines];
 
@@ -155,7 +147,6 @@ function Routines() {
     setSearchParams(new URLSearchParams());
   }, [setSearchParams]);
 
-  // Stable callbacks keep memoized RoutineCard items from re-rendering.
   const handleToggleFavorite = useCallback(
     (routineId) => {
       const routine = routines.find((item) => item.id === routineId);
