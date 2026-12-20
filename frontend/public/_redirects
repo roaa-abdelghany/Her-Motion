@@ -1,0 +1,2 @@
+# SPA fallback for Netlify: every path is served by index.html with a 200 status.
+/*    /index.html   200
